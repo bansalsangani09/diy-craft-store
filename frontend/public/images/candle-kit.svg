@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6EFE6"/>
+      <stop offset="55%" stop-color="#EDE2D4"/>
+      <stop offset="100%" stop-color="#E2D3C0"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.24" r="0.55">
+      <stop offset="0%" stop-color="#FFF7EB" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFF7EB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amberJar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C87A42"/>
+      <stop offset="50%" stop-color="#9A5024"/>
+      <stop offset="100%" stop-color="#6A3314"/>
+    </linearGradient>
+    <linearGradient id="wax" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF4EA"/>
+      <stop offset="100%" stop-color="#EBDCC9"/>
+    </linearGradient>
+    <linearGradient id="pitcher" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAE5DE"/>
+      <stop offset="50%" stop-color="#CFC8BE"/>
+      <stop offset="100%" stop-color="#A69F95"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFE09A" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#FFE09A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#sun)"/>
+
+  <!-- Travertine surface plane -->
+  <path d="M0 400 L800 370 L800 600 L0 600 Z" fill="#E6DACB" opacity="0.75"/>
+  <ellipse cx="420" cy="445" rx="310" ry="62" fill="#D5C4B0" opacity="0.45"/>
+
+  <!-- Botanical eucalyptus sprig -->
+  <g opacity="0.85" stroke="#4B6052" stroke-width="2.5" stroke-linecap="round">
+    <path d="M120 480 Q180 410 250 370" fill="none"/>
+    <ellipse cx="155" cy="438" rx="18" ry="10" transform="rotate(-35 155 438)" fill="#6D8373" stroke="none"/>
+    <ellipse cx="188" cy="452" rx="16" ry="9" transform="rotate(15 188 452)" fill="#586E5F" stroke="none"/>
+    <ellipse cx="196" cy="402" rx="17" ry="10" transform="rotate(-40 196 402)" fill="#7A907F" stroke="none"/>
+    <ellipse cx="228" cy="412" rx="15" ry="9" transform="rotate(12 228 412)" fill="#586E5F" stroke="none"/>
+    <ellipse cx="242" cy="368" rx="14" ry="8" transform="rotate(-22 242 368)" fill="#6D8373" stroke="none"/>
+  </g>
+
+  <!-- Stainless pouring pitcher -->
+  <g transform="translate(515 215)">
+    <ellipse cx="75" cy="235" rx="68" ry="15" fill="#B8A997" opacity="0.45"/>
+    <path d="M135 55 C175 55 180 155 135 165" stroke="#8C857C" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M22 42 L132 42 L126 225 C126 234 28 234 28 225 Z" fill="url(#pitcher)"/>
+    <path d="M22 42 L6 26 L36 36 Z" fill="#D6D0C7"/>
+    <ellipse cx="77" cy="42" rx="55" ry="12" fill="#F2EDE6" stroke="#B7B0A6" stroke-width="2"/>
+    <ellipse cx="77" cy="45" rx="45" ry="8" fill="#F8EEDB"/>
+  </g>
+
+  <!-- Tall amber apothecary candle jar -->
+  <g transform="translate(275 185)">
+    <ellipse cx="82" cy="260" rx="76" ry="17" fill="#A99683" opacity="0.5"/>
+    <circle cx="82" cy="18" r="56" fill="url(#glow)"/>
+    <rect x="14" y="65" width="136" height="190" rx="18" fill="url(#amberJar)"/>
+    <rect x="26" y="75" width="16" height="165" rx="8" fill="#E8A46E" opacity="0.28"/>
+    <ellipse cx="82" cy="65" rx="68" ry="14" fill="#B86B35"/>
+    <ellipse cx="82" cy="68" rx="58" ry="11" fill="url(#wax)"/>
+    <!-- Cotton wick + warm flame -->
+    <line x1="82" y1="68" x2="82" y2="48" stroke="#3A2B22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M82 14 C94 30 93 48 82 48 C71 48 70 30 82 14 Z" fill="#F6B645"/>
+    <path d="M82 24 C88 34 87 46 82 46 C77 46 76 34 82 24 Z" fill="#FFF2BA"/>
+    <!-- Minimalist cream label -->
+    <rect x="34" y="132" width="96" height="68" rx="6" fill="#FAF7F2" opacity="0.92"/>
+    <line x1="52" y1="158" x2="112" y2="158" stroke="#B85D3B" stroke-width="2" opacity="0.7"/>
+    <line x1="60" y1="172" x2="104" y2="172" stroke="#59524C" stroke-width="1.5" opacity="0.45"/>
+  </g>
+
+  <!-- Secondary shorter amber jar -->
+  <g transform="translate(410 295)">
+    <ellipse cx="62" cy="168" rx="60" ry="13" fill="#A99683" opacity="0.45"/>
+    <rect x="8" y="42" width="108" height="122" rx="16" fill="url(#amberJar)"/>
+    <rect x="18" y="52" width="12" height="102" rx="6" fill="#E8A46E" opacity="0.25"/>
+    <ellipse cx="62" cy="42" rx="54" ry="11" fill="#A85B29"/>
+    <ellipse cx="62" cy="44" rx="46" ry="8.5" fill="url(#wax)"/>
+    <line x1="62" y1="44" x2="62" y2="30" stroke="#3A2B22" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Essential oil dropper bottle -->
+  <g transform="translate(185 330)">
+    <ellipse cx="32" cy="136" rx="30" ry="8" fill="#A99683" opacity="0.4"/>
+    <rect x="8" y="44" width="48" height="88" rx="10" fill="#7D411D"/>
+    <rect x="15" y="52" width="7" height="70" rx="3.5" fill="#C97E49" opacity="0.35"/>
+    <rect x="20" y="28" width="24" height="18" rx="3" fill="#2A2420"/>
+    <path d="M24 28 L24 12 C24 5 40 5 40 12 L40 28 Z" fill="#1F1B18"/>
+    <rect x="14" y="72" width="36" height="34" rx="3" fill="#FAF7F2" opacity="0.9"/>
+  </g>
+
+  <!-- Scattered soy wax flakes -->
+  <g fill="#FAF4EA" opacity="0.92">
+    <polygon points="248,472 262,468 268,479 254,484"/>
+    <polygon points="274,485 289,480 293,491 278,495"/>
+    <polygon points="302,476 314,472 319,482 305,485"/>
+    <polygon points="480,486 495,482 500,493 485,496"/>
+    <polygon points="508,472 521,469 525,479 512,482"/>
+  </g>
+</svg>
