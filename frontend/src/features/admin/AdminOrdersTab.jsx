@@ -3,10 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
 
-const ORDER_STATUSES = ["pending", "confirmed", "packed", "shipped", "delivered", "cancelled"];
-const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
+import {Dispatch} from "./AdminOperations";
+import InvoiceDownload from "@/components/InvoiceDownload";
+import {useAccess} from "./AdminWorkspace";
+const ORDER_STATUSES=["pending_payment","confirmed","processing","packed","shipped","delivered","cancelled"];
+const nextStatuses={pending_payment:["cancelled"],confirmed:["processing","cancelled"],processing:["packed","cancelled"],packed:["processing","cancelled"],shipped:["delivered"]};
+const money=n=>"₹"+(n/100).toFixed(2);
 
 export default function AdminOrdersTab() {
+  const can=useAccess();
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [search, setSearch] = useState("");
@@ -40,6 +45,11 @@ export default function AdminOrdersTab() {
   }, [loadOrders]);
 
   async function handleStatusUpdate(orderId, updates) {
+    if(updates.status==="cancelled"){
+      const note=window.prompt("Reason for cancellation (paid orders enter the refund queue)")?.trim();
+      if(!note)return;
+      updates={...updates,note};
+    }
     setUpdating(true);
     setError("");
     try {
@@ -127,15 +137,15 @@ export default function AdminOrdersTab() {
                   <td className="py-3 pr-4 text-charcoal">
                     {order.user?.name || order.shippingAddress?.fullName || "Guest"}
                   </td>
-                  <td className="py-3 pr-4 font-medium text-espresso">${order.totalAmount}</td>
+                  <td className="py-3 pr-4">{money(order.totalAmount)}</td>
                   <td className="py-3 pr-4">
                     <select
-                      disabled={updating}
+                      disabled={updating || !can("order:update")}
                       value={order.status}
                       onChange={(e) => handleStatusUpdate(order._id, { status: e.target.value })}
                       className="rounded-full border border-sand bg-linen px-3 py-1 text-xs font-semibold capitalize"
                     >
-                      {ORDER_STATUSES.map((s) => (
+                      {[order.status,...(nextStatuses[order.status]||[])].map((s) => (
                         <option key={s} value={s}>
                           {s}
                         </option>
@@ -143,20 +153,7 @@ export default function AdminOrdersTab() {
                     </select>
                   </td>
                   <td className="py-3 pr-4">
-                    <select
-                      disabled={updating}
-                      value={order.paymentStatus}
-                      onChange={(e) =>
-                        handleStatusUpdate(order._id, { paymentStatus: e.target.value })
-                      }
-                      className="rounded-full border border-sand bg-linen px-3 py-1 text-xs font-semibold capitalize"
-                    >
-                      {PAYMENT_STATUSES.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
+                    {order.paymentStatus}
                   </td>
                   <td className="py-3 text-right">
                     <button
@@ -228,33 +225,20 @@ export default function AdminOrdersTab() {
                   <span>
                     {item.quantity} &times; {item.name}
                   </span>
-                  <span className="font-medium">${item.price * item.quantity}</span>
+                  <span>{money(item.price*item.quantity)}</span>
                 </li>
               ))}
             </ul>
 
             <div className="mt-4 flex justify-between border-t border-sand pt-3 text-sm font-semibold text-espresso">
               <span>Total</span>
-              <span>${selectedOrder.totalAmount}</span>
+              <span>{money(selectedOrder.totalAmount)}</span>
+              {can("order:invoice")&&selectedOrder.invoice?.number&&<InvoiceDownload order={selectedOrder}/>}
             </div>
 
             <div className="mt-5 flex flex-wrap justify-end gap-2">
-              {selectedOrder.status !== "cancelled" && (
-                <button
-                  type="button"
-                  disabled={updating}
-                  onClick={() =>
-                    handleStatusUpdate(selectedOrder._id, {
-                      status: "cancelled",
-                      paymentStatus:
-                        selectedOrder.paymentStatus === "paid" ? "refunded" : "unpaid",
-                    })
-                  }
-                  className="rounded-full border border-clay/40 px-4 py-2 text-xs font-semibold text-clay hover:bg-clay-soft"
-                >
-                  Cancel &amp; Refund
-                </button>
-              )}
+              {can("shipment:create") && selectedOrder.paymentStatus==="paid" && ["confirmed","processing","packed"].includes(selectedOrder.status) &&
+                <Dispatch order={selectedOrder} onDone={()=>{setSelectedOrder(null);loadOrders()}}/>}
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}

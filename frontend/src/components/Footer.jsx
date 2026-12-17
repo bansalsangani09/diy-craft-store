@@ -1,18 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { CRAFT_CATEGORIES } from "@/features/products/sampleKits";
+import { fetchCategories } from "@/features/products/catalogApi";
+import { apiRequest } from "@/services/api";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  function handleSubmit(event) {
+  const [categories,setCategories] = useState([]);
+  const [error,setError] = useState("");
+  useEffect(()=>{fetchCategories().then(setCategories)},[]);
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    setError("");
+    try {
+      await apiRequest("/newsletter/subscribe",{method:"POST",body:JSON.stringify({email})});
+      setSubscribed(true);
+      setEmail("");
+    } catch(e) {setError(e.message)}
   }
 
   return (
@@ -44,7 +51,7 @@ export default function Footer() {
                 Craft Kits
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {CRAFT_CATEGORIES.map((category) => (
+                {categories.map((category) => (
                   <li key={category.id}>
                     <Link
                       href={`/shop?category=${category.id}`}
@@ -96,8 +103,7 @@ export default function Footer() {
               Seasonal Studio Notes
             </h3>
             <p className="mt-4 text-sm leading-relaxed text-linen/75">
-              Receive early access to limited-edition pottery glazes, new tufting palettes, and
-              10% off your first kit.
+              Join the list for seasonal releases and craft inspiration.
             </p>
             <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <label htmlFor="newsletter-email" className="sr-only">
@@ -122,9 +128,10 @@ export default function Footer() {
                 Subscribe
               </button>
             </form>
+            {error && <p role="alert">{error}</p>}
             {subscribed && (
               <p className="mt-2.5 text-xs text-sage-soft">
-                Welcome to the studio. Watch your inbox for our next small-batch release.
+                Your subscription has been saved.
               </p>
             )}
           </div>
@@ -132,9 +139,12 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-linen/15 pt-8 text-xs text-linen/60 sm:flex-row sm:items-center">
           <p>&copy; {new Date().getFullYear()} Craft &amp; Create Studio. All rights reserved.</p>
-          <p>Hand-packed in Portland · Free US shipping on orders $75+</p>
+          <p>Hand-packed for makers across India</p>
         </div>
       </div>
+      <nav aria-label="Store information" className="flex flex-wrap justify-center gap-5 p-5 text-sm">
+        {["About","Contact","FAQ","Shipping","Returns","Privacy","Terms"].map(label=><Link key={label} href={"/"+label.toLowerCase()}>{label}</Link>)}
+      </nav>
     </footer>
   );
 }

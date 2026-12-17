@@ -3,14 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
 
+import {useAccess, Pager} from "./AdminWorkspace";
 export default function AdminInventoryTab() {
+  const can=useAccess();
   const [items, setItems] = useState([]);
   const [movements, setMovements] = useState([]);
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [page,setPage]=useState(1),[paging,setPaging]=useState(null);
+  const [logPage,setLogPage]=useState(1),[logPaging,setLogPaging]=useState(null);
   const [adjustTarget, setAdjustTarget] = useState(null);
   const [newStock, setNewStock] = useState(0);
   const [reason, setReason] = useState("restock");
@@ -21,22 +24,22 @@ export default function AdminInventoryTab() {
     setLoading(true);
     setError("");
     try {
-      const qs = new URLSearchParams({ limit: "20" });
+      const qs = new URLSearchParams({ page,limit: "20" });
       if (lowStockOnly) qs.set("lowStockOnly", "true");
       if (search.trim()) qs.set("search", search.trim());
 
       const [invRes, movRes] = await Promise.all([
         apiRequest(`/admin/inventory?${qs.toString()}`),
-        apiRequest("/admin/inventory/movements?limit=10"),
+        apiRequest("/admin/inventory/movements?limit=10&page="+logPage),
       ]);
-      setItems(invRes.data || []);
+      setPaging(invRes.pagination);setLogPaging(movRes.pagination);setItems(invRes.data || []);
       setMovements(movRes.data || []);
     } catch (err) {
       setError(err.message || "Failed to load inventory");
     } finally {
       setLoading(false);
     }
-  }, [lowStockOnly, search]);
+  }, [lowStockOnly, search,page,logPage]);
 
   useEffect(() => {
     loadInventory();
@@ -85,7 +88,7 @@ export default function AdminInventoryTab() {
         <input
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {setPage(1);setSearch(e.target.value)}}
           placeholder="Search by product name or SKU..."
           className="w-full max-w-md rounded-full border border-sand bg-linen/60 px-4 py-2 text-sm focus:border-clay focus:outline-none"
         />
@@ -93,7 +96,7 @@ export default function AdminInventoryTab() {
           <input
             type="checkbox"
             checked={lowStockOnly}
-            onChange={(e) => setLowStockOnly(e.target.checked)}
+            onChange={(e) => {setPage(1);setLowStockOnly(e.target.checked)}}
           />
           Show low-stock alerts only
         </label>
@@ -137,7 +140,7 @@ export default function AdminInventoryTab() {
                     </td>
                     <td className="py-3 pr-4 text-xs text-charcoal">{item.lowStockThreshold}</td>
                     <td className="py-3 text-right">
-                      <button
+                      <button hidden={!can("inventory:adjust")}
                         type="button"
                         onClick={() => openAdjust(item)}
                         className="text-xs font-semibold text-clay hover:text-clay-dark"
@@ -150,6 +153,7 @@ export default function AdminInventoryTab() {
               })}
             </tbody>
           </table>
+<Pager pagination={paging} onPage={setPage}/>
         </div>
       )}
 
@@ -189,6 +193,7 @@ export default function AdminInventoryTab() {
                 ))}
               </tbody>
             </table>
+<Pager pagination={logPaging} onPage={setLogPage}/>
           </div>
         )}
       </section>

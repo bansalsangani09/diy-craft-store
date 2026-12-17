@@ -3,17 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { CRAFT_CATEGORIES, FEATURED_KITS } from "@/features/products/sampleKits";
-
-const FILTER_TABS = [
-  { id: "all", label: "All Kits" },
-  ...CRAFT_CATEGORIES.map((cat) => ({ id: cat.id, label: cat.shortName })),
-];
-
-export default function FeaturedProductsSection({ initialKits = FEATURED_KITS }) {
+export default function FeaturedProductsSection({ initialKits: sourceKits = [] }) {
   const [activeCategory, setActiveCategory] = useState("all");
-
-  const sourceKits = initialKits.length > 0 ? initialKits : FEATURED_KITS;
+  const FILTER_TABS = [{id:"all", label:"All Kits"}, ...Array.from(new Map(sourceKits.map(k=>[k.category,k.categoryLabel || k.category])), ([id,label])=>({id,label}))];
   const visibleKits =
     activeCategory === "all"
       ? sourceKits

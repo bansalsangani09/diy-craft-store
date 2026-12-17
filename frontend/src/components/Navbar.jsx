@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatRoleLabel, getDefaultRouteForRole, useAuth } from "@/context/AuthContext";
@@ -15,6 +15,20 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const router = useRouter();
+  useEffect(() => {
+    function fallbackImage(event) {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) || img.dataset.fallback) return;
+      img.dataset.fallback = "true";
+      img.closest("picture")?.querySelectorAll("source").forEach(source => source.removeAttribute("srcset"));
+      img.src = "/images/hero-studio.jpg";
+    }
+    document.addEventListener("error", fallbackImage, true);
+    document.querySelectorAll("img").forEach(img => {
+      if (img.complete && !img.naturalWidth) fallbackImage({target:img});
+    });
+    return () => document.removeEventListener("error", fallbackImage, true);
+  }, []);
   const { user, loading, logout } = useAuth();
   const { itemCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -36,9 +50,9 @@ export default function Navbar() {
   const dashboardHref = user ? getDefaultRouteForRole(user.role) : "/login";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-sand/80 bg-linen/95 backdrop-blur-md">
+    <header className="relative lg:sticky lg:top-0 z-50 border-b border-sand/80 bg-linen/95 backdrop-blur-md">
       <div className="bg-espresso px-4 py-2 text-center text-xs tracking-wide text-linen/90">
-        Free shipping on DIY craft kits over $75 · Video workshops included with every box
+        DIY craft kits delivered across India - Secure test checkout
       </div>
 
       <nav

@@ -13,7 +13,7 @@ export default async function CategorySection() {
             Curated Craft Disciplines
           </p>
           <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-espresso sm:text-4xl">
-            Five tactile crafts, ready to unbox
+            Tactile crafts, ready to unbox
           </h2>
           <p className="mt-3 max-w-2xl text-base text-charcoal">
             Every discipline pairs heirloom-quality raw materials with clear, unhurried guidance—so

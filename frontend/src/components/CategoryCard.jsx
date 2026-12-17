@@ -32,7 +32,7 @@ export default function CategoryCard({ category, className = "" }) {
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-sand/70 pt-4 text-sm">
-          <span className="font-medium text-espresso">From ${category.startingPrice}</span>
+          <span className="font-medium text-espresso">From {new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(category.startingPrice/100)}</span>
           <span className="inline-flex items-center gap-1.5 font-medium text-clay transition-transform duration-200 group-hover:translate-x-1">
             Explore
             <svg

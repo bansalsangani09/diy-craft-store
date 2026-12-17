@@ -13,9 +13,9 @@ export function getDefaultRouteForRole(role) {
 }
 
 export function formatRoleLabel(role) {
-  if (role === "super_admin") return "Super Admin";
+  if (role === "super_admin") return "Admin";
   if (role === "admin") return "Admin";
-  return "Maker";
+  return "Customer";
 }
 
 export function AuthProvider({ children }) {
@@ -25,19 +25,10 @@ export function AuthProvider({ children }) {
   const hydrateUser = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiRequest("/auth/me");
+      const res = await apiRequest("/auth/session");
       setUser(res.data?.user || null);
-    } catch (error) {
-      if (error.status === 401) {
-        try {
-          const refreshed = await apiRequest("/auth/refresh", { method: "POST" });
-          setUser(refreshed.data?.user || null);
-        } catch {
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
+    } catch {
+      setUser(null);
     } finally {
       setLoading(false);
     }
@@ -75,37 +66,6 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function verifyEmail(token) {
-    const res = await apiRequest("/auth/verify-email", {
-      method: "POST",
-      body: JSON.stringify({ token }),
-    });
-    if (res.data?.user) {
-      setUser(res.data.user);
-    }
-    return res;
-  }
-
-  async function resendVerification() {
-    return apiRequest("/auth/resend-verification", { method: "POST" });
-  }
-
-  async function forgotPassword(email) {
-    return apiRequest("/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    });
-  }
-
-  async function resetPassword({ token, password }) {
-    const res = await apiRequest("/auth/reset-password", {
-      method: "POST",
-      body: JSON.stringify({ token, password }),
-    });
-    setUser(null);
-    return res;
-  }
-
   return (
     <AuthContext.Provider
       value={{
@@ -116,10 +76,6 @@ export function AuthProvider({ children }) {
         register,
         logout,
         refreshSession: hydrateUser,
-        verifyEmail,
-        resendVerification,
-        forgotPassword,
-        resetPassword,
       }}
     >
       {children}

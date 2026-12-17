@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
 import ConfirmDialog from "./ConfirmDialog";
 
+import {useAccess, Pager} from "./AdminWorkspace";
 export default function AdminCustomersTab() {
+  const can=useAccess();
   const [customers, setCustomers] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [search, setSearch] = useState("");
@@ -130,7 +132,7 @@ export default function AdminCustomersTab() {
                   <td className="py-3 pr-4 font-medium text-espresso">{customer.name}</td>
                   <td className="py-3 pr-4 text-charcoal">{customer.email}</td>
                   <td className="py-3 pr-4 text-charcoal">{customer.orderCount}</td>
-                  <td className="py-3 pr-4 font-medium text-espresso">${customer.totalSpent}</td>
+                  <td className="py-3 pr-4 font-medium text-espresso">₹{(customer.totalSpent/100).toFixed(2)}</td>
                   <td className="py-3 pr-4">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -150,7 +152,7 @@ export default function AdminCustomersTab() {
                     >
                       Profile
                     </button>
-                    <button
+                    <button hidden={!can("customer:update")}
                       type="button"
                       onClick={() => setBlockTarget(customer)}
                       className="text-xs font-semibold text-clay hover:text-clay-dark"
@@ -219,7 +221,7 @@ export default function AdminCustomersTab() {
                   <li key={order._id} className="flex justify-between py-2">
                     <span className="font-medium text-espresso">{order.orderNumber}</span>
                     <span className="capitalize text-charcoal">{order.status}</span>
-                    <span className="font-semibold text-espresso">${order.totalAmount}</span>
+                    <span className="font-semibold text-espresso">₹{(order.totalAmount/100).toFixed(2)}</span>
                   </li>
                 ))}
               </ul>

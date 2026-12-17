@@ -13,6 +13,7 @@ export default function CartPage() {
     discountAmount,
     couponCode,
     shippingEstimate,
+    cartError,
     total,
     loading,
     updateQuantity,
@@ -41,6 +42,16 @@ export default function CartPage() {
     }
   }
 
+  const [actionError,setActionError] = useState("");
+  async function change(action) {
+    if(busy) return;
+    setBusy(true);
+    setActionError("");
+    try { await action(); }
+    catch (err) { setActionError(err.message); }
+    finally { setBusy(false); }
+  }
+  if (cartError) return <main className="p-10 text-center" role="alert">{cartError} <button className="underline" onClick={()=>location.reload()}>Reload cart</button></main>;
   if (loading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
@@ -60,6 +71,7 @@ export default function CartPage() {
         </h1>
       </div>
 
+      {actionError && <p className="my-3 text-clay-dark" role="alert">{actionError}</p>}
       {items.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-sand bg-white px-6 py-16 text-center shadow-card">
           <h2 className="font-serif text-2xl font-semibold text-espresso">Your cart is empty</h2>
@@ -110,7 +122,7 @@ export default function CartPage() {
                         {item.variant.name}: {item.variant.value}
                       </p>
                     )}
-                    <p className="mt-1 text-sm font-medium text-espresso">${item.product.price}</p>
+                    <p className="mt-1 text-sm font-medium text-espresso">₹{(item.product.price/100).toFixed(2)}</p>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -119,7 +131,7 @@ export default function CartPage() {
                         type="button"
                         aria-label="Decrease quantity"
                         onClick={() =>
-                          updateQuantity(item.product.id, item.quantity - 1, variantVal)
+                          change(()=>updateQuantity(item.product.id, item.quantity - 1, variantVal))
                         }
                         className="h-7 w-7 rounded-full text-sm font-semibold hover:bg-oat"
                       >
@@ -131,9 +143,9 @@ export default function CartPage() {
                       <button
                         type="button"
                         aria-label="Increase quantity"
-                        disabled={item.quantity >= (item.product.stock || 99)}
+                        disabled={busy || item.quantity >= Math.min(10, item.product.stock ?? 10)}
                         onClick={() =>
-                          updateQuantity(item.product.id, item.quantity + 1, variantVal)
+                          change(()=>updateQuantity(item.product.id, item.quantity + 1, variantVal))
                         }
                         className="h-7 w-7 rounded-full text-sm font-semibold hover:bg-oat disabled:opacity-40"
                       >
@@ -142,12 +154,12 @@ export default function CartPage() {
                     </div>
 
                     <span className="w-16 text-right font-serif text-base font-semibold text-espresso">
-                      ${item.product.price * item.quantity}
+                      ₹{(item.product.price * item.quantity/100).toFixed(2)}
                     </span>
 
                     <button
                       type="button"
-                      onClick={() => removeItem(item.product.id, variantVal)}
+                      onClick={() => change(()=>removeItem(item.product.id, variantVal))}
                       className="text-xs font-semibold text-clay hover:text-clay-dark"
                     >
                       Remove
@@ -164,7 +176,7 @@ export default function CartPage() {
 
               {shippingEstimate?.remainingForFreeShipping > 0 ? (
                 <p className="mt-3 rounded-2xl bg-oat/70 px-3.5 py-2.5 text-xs text-espresso">
-                  Add <span className="font-semibold">${shippingEstimate.remainingForFreeShipping}</span>{" "}
+                  Add <span className="font-semibold">₹{(shippingEstimate.remainingForFreeShipping/100).toFixed(2)}</span>{" "}
                   more for free standard shipping.
                 </p>
               ) : (
@@ -211,7 +223,7 @@ export default function CartPage() {
                   <span className="font-semibold">Code: {couponCode}</span>
                   <button
                     type="button"
-                    onClick={removeCoupon}
+                    onClick={()=>change(removeCoupon)}
                     className="font-semibold underline"
                   >
                     Remove
@@ -222,23 +234,23 @@ export default function CartPage() {
               <dl className="mt-5 space-y-2.5 border-t border-sand pt-4 text-sm">
                 <div className="flex justify-between text-charcoal">
                   <dt>Subtotal</dt>
-                  <dd className="font-medium text-espresso">${subtotal}</dd>
+                  <dd className="font-medium text-espresso">₹{(subtotal/100).toFixed(2)}</dd>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-sage-dark">
                     <dt>Discount</dt>
-                    <dd className="font-medium">-${discountAmount}</dd>
+                    <dd className="font-medium">-₹{(discountAmount/100).toFixed(2)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between text-charcoal">
                   <dt>Estimated Shipping</dt>
                   <dd className="font-medium text-espresso">
-                    {shippingEstimate?.shippingFee === 0 ? "Free" : `$${shippingEstimate?.shippingFee ?? 9}`}
+                    {shippingEstimate?.shippingFee === 0 ? "Free" : `₹${((shippingEstimate?.shippingFee??0)/100).toFixed(2)}`}
                   </dd>
                 </div>
                 <div className="flex justify-between border-t border-sand pt-3 font-serif text-lg font-semibold text-espresso">
                   <dt>Total</dt>
-                  <dd>${total}</dd>
+                  <dd>₹{(total/100).toFixed(2)}</dd>
                 </div>
               </dl>
 

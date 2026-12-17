@@ -1,6 +1,7 @@
-const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api";
+const API = "/api";
 
-export async function apiRequest(path, options = {}) {
+let refreshPending;
+export async function apiRequest(path, options = {}, retry = true) {
   const response = await fetch(`${API}${path}`, {
     ...options,
     credentials: "include",
@@ -11,10 +12,16 @@ export async function apiRequest(path, options = {}) {
     cache: "no-store",
   });
 
+  if (response.status===401 && retry && (!path.startsWith("/auth/") || path==="/auth/session" || path.startsWith("/auth/me"))) {
+    refreshPending ??= apiRequest("/auth/refresh",{method:"POST"},false).finally(()=>{refreshPending=null});
+    await refreshPending;
+    return apiRequest(path,options,false);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false) {
     const error = new Error(data.message || "API request failed");
     error.status = response.status;
+    error.code = data.error?.code;
     error.errors = data.errors;
     throw error;
   }

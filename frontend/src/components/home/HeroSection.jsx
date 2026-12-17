@@ -6,31 +6,30 @@ const CRAFT_PILLARS = [
   { label: "Plastic-free boxes", detail: "Compostable & gift-ready packaging" },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({banner, announcement, store}) {
   return (
     <section className="relative overflow-hidden border-b border-sand bg-gradient-to-b from-linen via-linen to-oat/60">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-24">
         <div className="lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-clay shadow-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden="true" />
-            Small-Batch Adult Craft Kits
+            {announcement?.isActive ? announcement.text : store?.displayName || "Small-Batch Adult Craft Kits"}
           </div>
 
           <h1 className="mt-6 max-w-2xl font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-espresso sm:text-5xl lg:text-6xl">
-            Make something tactile with your own two hands.
+            {banner?.heading || "Make something tactile with your own two hands."}
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-charcoal sm:text-lg">
-            Unwind after work with studio-grade pottery, rug tufting, macramé, soy candle-making,
-            and botanical paint-by-numbers kits—curated for modern homes and effortless gifting.
+            {banner?.subheading || "Unwind with studio-grade materials and step-by-step guidance."}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
-              href="/shop"
+              href={/^\/(?![\/\\])/.test(banner?.ctaLink) ? banner.ctaLink : "/shop"}
               className="inline-flex items-center gap-2 rounded-full bg-espresso px-7 py-3.5 text-sm font-semibold text-linen shadow-sm transition-all hover:bg-clay"
             >
-              <span>Shop All Kits</span>
+              <span>{banner?.ctaLabel || "Shop All Kits"}</span>
               <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                 <path
                   fillRule="evenodd"
@@ -59,11 +58,10 @@ export default function HeroSection() {
 
         <div className="relative lg:col-span-5">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-sand bg-oat shadow-elevated">
-            <img
-              src="/images/hero-studio.jpg"
-              alt="Adult DIY craft workbench with pottery tools, cotton macrame cord, and soy candles"
-              className="h-full w-full object-cover"
-            />
+            <picture>
+              {banner?.imageMobile?.url && <source media="(max-width: 640px)" srcSet={banner.imageMobile.url}/>}
+              <img src={banner?.imageDesktop?.url || "/images/hero-studio.jpg"} alt={banner?.imageDesktop?.alt || "Craft studio"} className="h-full w-full object-cover"/>
+            </picture>
             <div className="absolute inset-0 bg-gradient-to-t from-espresso/30 via-transparent to-transparent" />
           </div>
 
@@ -71,12 +69,12 @@ export default function HeroSection() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.15em] text-clay">
-                  Maker Rating
+                  Inside the kit
                 </p>
                 <p className="mt-1 font-serif text-lg font-semibold text-espresso">
-                  4.9 / 5.0 average
+                  Materials & instructions
                 </p>
-                <p className="text-xs text-charcoal">Across 18,400+ finished projects</p>
+                <p className="text-xs text-charcoal">Check each kit for the complete list</p>
               </div>
               <div className="flex -space-x-1.5" aria-hidden="true">
                 <span className="h-6 w-6 rounded-full border-2 border-white bg-clay" />

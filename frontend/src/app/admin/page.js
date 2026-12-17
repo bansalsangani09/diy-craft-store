@@ -11,20 +11,41 @@ import AdminCategoriesTab from "@/features/admin/AdminCategoriesTab";
 import AdminOrdersTab from "@/features/admin/AdminOrdersTab";
 import AdminCustomersTab from "@/features/admin/AdminCustomersTab";
 import AdminInventoryTab from "@/features/admin/AdminInventoryTab";
+import AdminCouponsTab from "@/features/admin/AdminCouponsTab";
+import { Reviews, useAccess } from "@/features/admin/AdminWorkspace";
+import AdminContent from "@/features/admin/AdminContent";
+import { Reports, Shipping, Refunds } from "@/features/admin/AdminOperations";
 
 const ADMIN_TABS = [
   { id: "overview", label: "Overview" },
   { id: "products", label: "Products" },
   { id: "categories", label: "Categories" },
   { id: "orders", label: "Orders" },
+  { id: "refund", label: "Refunds" },
   { id: "customers", label: "Customers" },
   { id: "inventory", label: "Inventory" },
+  { id: "coupons", label: "Coupons" },
+  { id: "reviews", label: "Reviews" },
+  { id: "content", label: "Content" },
+  { id: "shipping", label: "Shipping" },
+  { id: "reports", label: "Reports" },
+  { id: "settings", label: "Settings" },
 ];
 
 function AdminDashboardShell() {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState("overview");
+  const can = useAccess();
+  const permissions = {overview:"dashboard",products:"product",categories:"category",orders:"order",customers:"customer",inventory:"inventory",coupons:"coupon",reviews:"review",content:"content",shipping:"shipment",reports:"report",settings:"settings"};
+  const tabs = ADMIN_TABS.filter(t=>can((permissions[t.id]||t.id)+":view"));
+  const [requested, setRequested] = useState(()=>typeof window==="undefined" ? "" : new URLSearchParams(window.location.search).get("tab"));
+  const activeTab = tabs.find(t=>t.id===requested)?.id || tabs[0]?.id;
+  function setActiveTab(id){
+    if(!tabs.some(t=>t.id===id))return;
+    setRequested(id);
+    setSidebarOpen(false);
+    window.history.replaceState(null,"","/admin?tab="+id);
+  }
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   async function handleLogout() {
@@ -34,7 +55,7 @@ function AdminDashboardShell() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
-      <aside className="lg:w-64 lg:shrink-0">
+      <aside className="min-w-0 break-words lg:w-64 lg:shrink-0">
         <div className="rounded-3xl border border-sand bg-white p-5 shadow-card">
           <div className="flex items-center justify-between lg:block">
             <div>
@@ -59,7 +80,7 @@ function AdminDashboardShell() {
             aria-label="Admin sidebar navigation"
             className={`mt-6 space-y-1 ${sidebarOpen ? "block" : "hidden lg:block"}`}
           >
-            {ADMIN_TABS.map((tab) => {
+            {tabs.map((tab) => {
               const selected = activeTab === tab.id;
               return (
                 <button
@@ -99,13 +120,21 @@ function AdminDashboardShell() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1 overflow-x-auto [&_input]:min-w-0 [&_select]:max-w-full">
         {activeTab === "overview" && <AdminOverviewTab onNavigate={setActiveTab} />}
         {activeTab === "products" && <AdminProductsTab />}
         {activeTab === "categories" && <AdminCategoriesTab />}
         {activeTab === "orders" && <AdminOrdersTab />}
         {activeTab === "customers" && <AdminCustomersTab />}
         {activeTab === "inventory" && <AdminInventoryTab />}
+        {activeTab === "coupons" && <AdminCouponsTab />}
+        {!activeTab && <p>No admin permissions assigned.</p>}
+        {activeTab === "reviews" && <Reviews />}
+        {activeTab === "content" && <AdminContent key="content" />}
+        {activeTab === "settings" && <AdminContent key="settings" settings />}
+        {activeTab === "shipping" && <Shipping />}
+        {activeTab === "reports" && <Reports />}
+        {activeTab === "refund" && <Refunds />}
       </main>
     </div>
   );

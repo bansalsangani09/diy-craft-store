@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SaveKit from "./SaveKit";
 
 const SKILL_BADGES = {
   beginner: "bg-sage-soft text-sage-dark",
@@ -62,7 +63,7 @@ export default function ProductCard({ kit }) {
 
           <div className="mt-4 flex items-center justify-between border-t border-sand/70 pt-4">
             <div>
-              <span className="font-serif text-xl font-semibold text-espresso">${kit.price}</span>
+              <span className="font-serif text-xl font-semibold text-espresso">₹{(((kit.activePrice ?? kit.price) + (kit.variants?.find(v=>v.isActive!==false)?.priceDelta || 0))/100).toFixed(2)}</span>
               <span className="ml-1 text-xs text-charcoal">complete kit</span>
             </div>
             <Link
@@ -74,6 +75,7 @@ export default function ProductCard({ kit }) {
           </div>
         </div>
       </div>
+      <SaveKit kit={kit}/>
     </article>
   );
 }

@@ -1,10 +1,8 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 
-// Route imports
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
@@ -15,60 +13,92 @@ import addressRoutes from "./routes/address.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import orderRoutes from "./routes/order.routes.js";
+import checkoutRoutes from "./routes/checkout.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
+import publicRoutes from "./routes/public.routes.js";
 
-import {
-  errorHandler,
-  notFound
-} from "./middleware/error.middleware.js";
+import { attachRequestId, sanitizeInputs } from "./middleware/requestContext.middleware.js";
+import { errorHandler, notFound } from "./middleware/error.middleware.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
-const allowedOrigins = [
-  "https://diy-craft-store.vercel.app",
-];
+const envOrigins = (process.env.CORS_ALLOWED_ORIGINS || process.env.CLIENT_URL || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
+const allowedOrigins = Array.from(
+  new Set(process.env.NODE_ENV==="production" ? envOrigins :
+    ["https://diy-craft-store.vercel.app", "http://localhost:3000", ...envOrigins])
+);
+
+app.use(attachRequestId);
 app.use(helmet());
-
+app.use((req,res,next)=>{
+  if(["GET","HEAD","OPTIONS"].includes(req.method)||/^\/api(?:\/v1)?\/payments\/razorpay\/webhook$/.test(req.path))return next();
+  const origin=req.get("Origin");
+  if ((origin&&!allowedOrigins.includes(origin)) ||
+      (req.headers.cookie&&!origin&&req.get("Sec-Fetch-Site")!=="same-origin"&&!req.is("application/json"))) {
+    return res.status(403).json({success:false,message:"Request origin rejected"});
+  }
+  next();
+});
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
         return callback(null, true);
       }
-
       console.error("Blocked CORS origin:", origin);
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: [
       "Content-Type",
       "Authorization",
+      "X-Requested-With",
+      "X-Guest-Token",
+      "X-Idempotency-Key",
+      "X-Request-Id",
     ],
   })
 );
 
-app.use(express.json({ limit: "1mb" }));
+app.use(
+  express.json({
+    limit: "1mb",
+    verify: (req, _res, buf) => {
+      if (req.originalUrl.includes("/payments/razorpay/webhook")) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
+app.use(sanitizeInputs);
 app.use(morgan("dev"));
 
-// Keep all your existing routes below
-app.use("/api/health", healthRoutes);
-app.use("/api/auth", authRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/products", productRoutes);
-app.use("/api/cart", cartRoutes);
-app.use("/api/wishlist", wishlistRoutes);
-app.use("/api/addresses", addressRoutes);
-app.use("/api/reviews", reviewRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/orders", orderRoutes);
+function mountApi(prefix) {
+  app.use(`${prefix}/health`, healthRoutes);
+  app.use(`${prefix}/healthz`, healthRoutes);
+  app.use(`${prefix}/auth`, authRoutes);
+  app.use(`${prefix}/categories`, categoryRoutes);
+  app.use(`${prefix}/products`, productRoutes);
+  app.use(`${prefix}/cart`, cartRoutes);
+  app.use(`${prefix}/wishlist`, wishlistRoutes);
+  app.use(`${prefix}/addresses`, addressRoutes);
+  app.use(`${prefix}/reviews`, reviewRoutes);
+  app.use(`${prefix}/admin`, adminRoutes);
+  app.use(`${prefix}/orders`, orderRoutes);
+  app.use(`${prefix}/checkout`, checkoutRoutes);
+  app.use(`${prefix}/payments`, paymentRoutes);
+  app.use(`${prefix}`, publicRoutes);
+}
+
+// Mount both /api (existing clients) and /api/v1 (PRD Section 0.6)
+mountApi("/api");
+mountApi("/api/v1");
 
 app.use(notFound);
 app.use(errorHandler);

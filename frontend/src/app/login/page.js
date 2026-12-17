@@ -87,12 +87,6 @@ function LoginForm() {
               <label htmlFor="login-password" className="block text-xs font-semibold text-espresso">
                 Password
               </label>
-              <Link
-                href="/forgot-password"
-                className="text-xs font-medium text-clay hover:text-clay-dark"
-              >
-                Forgot password?
-              </Link>
             </div>
             <input
               id="login-password"

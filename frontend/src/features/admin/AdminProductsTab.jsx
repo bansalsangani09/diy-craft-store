@@ -8,7 +8,7 @@ const EMPTY_PRODUCT = {
   name: "",
   sku: "",
   category: "pottery",
-  price: 58,
+  price: 5800,
   stock: 20,
   lowStockThreshold: 10,
   skillLevel: "beginner",
@@ -16,14 +16,23 @@ const EMPTY_PRODUCT = {
   description: "",
   imagesText: "/images/pottery-kit.jpg",
   variants: [],
+  type:"kit", bundleItems:[],
   isActive: true,
 };
 
+import {useAccess, Pager} from "./AdminWorkspace";
 export default function AdminProductsTab() {
+  const can=useAccess();
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categoryFilter,setCategoryFilter]=useState(()=>typeof window==="undefined"?"all":new URLSearchParams(window.location.search).get("category")||"all");
+  const [categories,setCategories]=useState([]);
+  const [kits,setKits]=useState([]);
+  useEffect(()=>{
+    apiRequest("/categories?includeInactive=true").then(r=>setCategories(r.data)).catch(e=>setError(e.message));
+    apiRequest("/products?type=kit&limit=100&includeInactive=true").then(r=>setKits(r.data)).catch(e=>setError(e.message));
+  },[]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -62,7 +71,7 @@ export default function AdminProductsTab() {
 
   function openCreate() {
     setEditingId(null);
-    setForm(EMPTY_PRODUCT);
+    setForm({...EMPTY_PRODUCT,category:categories[0]?.slug||""});
     setFormOpen(true);
   }
 
@@ -80,6 +89,7 @@ export default function AdminProductsTab() {
       description: product.description || "",
       imagesText: (product.images || []).join("\n"),
       variants: product.variants || [],
+      type:product.type||"kit", bundleItems:product.bundleItems||[],
       isActive: product.isActive !== false,
     });
     setFormOpen(true);
@@ -127,7 +137,10 @@ export default function AdminProductsTab() {
         estimatedDuration: form.estimatedDuration,
         description: form.description,
         images,
+        type:form.type,
+        bundleItems:form.type==="bundle"?form.bundleItems:[],
         variants: form.variants.map((v) => ({
+          ...v,
           name: v.name,
           value: v.value,
           priceDelta: Number(v.priceDelta || 0),
@@ -191,7 +204,7 @@ export default function AdminProductsTab() {
             Manage DIY craft kits, SKUs, multiple images, variants, and visibility.
           </p>
         </div>
-        <button
+        <button hidden={!can("product:create")}
           type="button"
           onClick={openCreate}
           className="rounded-full bg-espresso px-5 py-2.5 text-xs font-semibold text-linen hover:bg-clay"
@@ -220,11 +233,11 @@ export default function AdminProductsTab() {
           className="rounded-full border border-sand bg-linen/60 px-4 py-2 text-sm sm:col-span-4 focus:border-clay focus:outline-none"
         >
           <option value="all">All Categories</option>
-          <option value="pottery">Pottery</option>
-          <option value="tufting">Tufting</option>
-          <option value="macrame">Macramé</option>
-          <option value="candle-making">Candle-Making</option>
-          <option value="paint-by-numbers">Paint-by-Numbers</option>
+          {categories.map(cat=><option key={cat._id} value={cat.slug}>{cat.name}</option>)}
+
+
+
+
         </select>
       </div>
 
@@ -256,10 +269,10 @@ export default function AdminProductsTab() {
                   <td className="py-3 pr-4 font-medium text-espresso">{product.name}</td>
                   <td className="py-3 pr-4 text-xs text-charcoal">{product.sku || "—"}</td>
                   <td className="py-3 pr-4 capitalize text-charcoal">{product.category}</td>
-                  <td className="py-3 pr-4 font-medium text-espresso">${product.price}</td>
+                  <td className="py-3 pr-4 font-medium text-espresso">₹{(product.price/100).toFixed(2)}</td>
                   <td className="py-3 pr-4 text-charcoal">{product.stock}</td>
                   <td className="py-3 pr-4">
-                    <button
+                    <button hidden={!can("product:update")}
                       type="button"
                       onClick={() => handleToggleActive(product)}
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -272,14 +285,14 @@ export default function AdminProductsTab() {
                     </button>
                   </td>
                   <td className="py-3 text-right">
-                    <button
+                    <button hidden={!can("product:update")}
                       type="button"
                       onClick={() => openEdit(product)}
                       className="mr-3 text-xs font-semibold text-espresso hover:text-clay"
                     >
                       Edit
                     </button>
-                    <button
+                    <button hidden={!can("product:delete")}
                       type="button"
                       onClick={() => setDeleteTarget(product)}
                       className="text-xs font-semibold text-clay hover:text-clay-dark"
@@ -355,19 +368,20 @@ export default function AdminProductsTab() {
               <div>
                 <label className="block text-xs font-semibold text-espresso">Category</label>
                 <select
+                  required
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="mt-1 w-full rounded-xl border border-sand px-3 py-2 text-sm"
                 >
-                  <option value="pottery">Pottery</option>
-                  <option value="tufting">Tufting</option>
-                  <option value="macrame">Macramé</option>
-                  <option value="candle-making">Candle-Making</option>
-                  <option value="paint-by-numbers">Paint-by-Numbers</option>
+          {categories.map(cat=><option key={cat._id} value={cat.slug}>{cat.name}</option>)}
+
+
+
+
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-espresso">Price ($)</label>
+                <label className="block text-xs font-semibold text-espresso">Price (paise)</label>
                 <input
                   type="number"
                   min={0}
@@ -437,8 +451,21 @@ export default function AdminProductsTab() {
                   + Add Variant
                 </button>
               </div>
+              {form.type==="bundle" && <p>Existing bundle contents</p>}
+              {form.type==="bundle"&&<fieldset><legend>Included kits · quantity</legend>
+                {kits.filter(k=>k._id!==editingId).map(k=>{
+                  const entry=form.bundleItems.find(b=>b.productId===k._id);
+                  return <label key={k._id} className="flex justify-between">{k.name}<input type="number" min="0" className="w-20 border" value={entry?.quantity||0} onChange={e=>{
+                    const quantity=Number(e.target.value);
+                    const items=form.bundleItems.filter(b=>b.productId!==k._id);
+                    if(quantity)items.push({...entry,productId:k._id,quantity});
+                    setForm({...form,bundleItems:items});
+                  }}/></label>
+                })}
+              </fieldset>}
               {form.variants.map((variant, idx) => (
                 <div key={idx} className="mt-2 grid grid-cols-12 gap-2">
+                  <input placeholder="Variant SKU" className="col-span-12 rounded-xl border p-2" value={variant.sku||""} onChange={e=>updateVariant(idx,"sku",e.target.value)}/>
                   <input
                     placeholder="Name (Color)"
                     value={variant.name}
@@ -453,7 +480,7 @@ export default function AdminProductsTab() {
                   />
                   <input
                     type="number"
-                    placeholder="+$"
+                    placeholder="+paise"
                     value={variant.priceDelta}
                     onChange={(e) => updateVariant(idx, "priceDelta", e.target.value)}
                     className="col-span-2 rounded-xl border border-sand px-2.5 py-1.5 text-xs"

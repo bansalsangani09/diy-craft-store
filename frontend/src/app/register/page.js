@@ -14,7 +14,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [createdSession, setCreatedSession] = useState(null);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -22,7 +21,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const data = await register({ name, email, password });
-      setCreatedSession(data);
+      router.replace(getDefaultRouteForRole(data.user.role));
     } catch (err) {
       setError(err.message || "Unable to create account.");
     } finally {
@@ -30,54 +29,6 @@ export default function RegisterPage() {
     }
   }
 
-  if (createdSession) {
-    return (
-      <main className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-        <div className="rounded-3xl border border-sand bg-white p-8 shadow-card sm:p-10">
-          <span className="inline-block rounded-full bg-sage-soft px-3 py-1 text-xs font-semibold text-sage-dark">
-            Account Created
-          </span>
-          <h1 className="mt-3 font-serif text-3xl font-semibold text-espresso">
-            Verify your email address
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-charcoal">
-            Welcome, <span className="font-semibold text-espresso">{createdSession.user?.name}</span>.
-            We sent a verification link to{" "}
-            <span className="font-semibold text-espresso">{createdSession.user?.email}</span>.
-          </p>
-
-          {createdSession.verificationPreviewToken && (
-            <div className="mt-5 rounded-2xl border border-sand bg-oat/60 p-4 text-xs text-charcoal">
-              <p className="font-semibold text-espresso">Development Verification Preview</p>
-              <p className="mt-1">Click below to verify your email immediately:</p>
-              <Link
-                href={`/verify-email?token=${encodeURIComponent(createdSession.verificationPreviewToken)}`}
-                className="mt-2 inline-block font-semibold text-clay underline underline-offset-4"
-              >
-                Verify Email Now &rarr;
-              </Link>
-            </div>
-          )}
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(getDefaultRouteForRole(createdSession.user?.role))}
-              className="rounded-full bg-espresso px-6 py-2.5 text-sm font-semibold text-linen hover:bg-clay"
-            >
-              Continue to Account
-            </button>
-            <Link
-              href="/shop"
-              className="rounded-full border border-sand px-6 py-2.5 text-sm font-semibold text-espresso hover:bg-oat"
-            >
-              Browse Kits
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="mx-auto max-w-md px-4 py-16 sm:px-6">

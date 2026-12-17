@@ -29,22 +29,22 @@ export default function PromoSections() {
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="p-8 sm:p-12 lg:col-span-7 lg:p-14">
               <span className="inline-block rounded-full bg-clay/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-clay-soft">
-                Limited Seasonal Offer
+                Weekend inspiration
               </span>
               <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight sm:text-4xl">
-                The Slow Weekend Bundle: Save 15% on any 2+ craft kits
+                Make time for a slow weekend with friends
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-linen/80 sm:text-base">
                 Host a screen-free creative night with friends or stock up on thoughtful gifts.
                 Mix pottery, soy candle-making, macramé, and paint-by-numbers with complimentary
-                US shipping over $75.
+                shipping on qualifying orders.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/shop"
                   className="inline-flex items-center gap-2 rounded-full bg-clay px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-clay-dark"
                 >
-                  <span>Build Your Bundle</span>
+                  <span>Explore kits</span>
                   <span aria-hidden="true">&rarr;</span>
                 </Link>
                 <Link

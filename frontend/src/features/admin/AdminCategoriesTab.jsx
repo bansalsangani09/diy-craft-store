@@ -15,7 +15,9 @@ const EMPTY_FORM = {
   isActive: true,
 };
 
+import {useAccess, Pager} from "./AdminWorkspace";
 export default function AdminCategoriesTab() {
+  const can=useAccess();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -114,7 +116,7 @@ export default function AdminCategoriesTab() {
           <h2 className="font-serif text-2xl font-semibold text-espresso">Category Management</h2>
           <p className="text-xs text-charcoal">Create, edit, and control storefront category visibility.</p>
         </div>
-        <button
+        <button hidden={!can("category:create")}
           type="button"
           onClick={openCreate}
           className="rounded-full bg-espresso px-5 py-2.5 text-xs font-semibold text-linen hover:bg-clay"
@@ -160,14 +162,14 @@ export default function AdminCategoriesTab() {
               <div className="mt-4 flex items-center justify-between border-t border-sand/60 pt-3 text-xs">
                 <span className="font-medium text-espresso">{cat.kitCount || 0} kits</span>
                 <div className="flex gap-2">
-                  <button
+                  <button hidden={!can("category:update")}
                     type="button"
                     onClick={() => openEdit(cat)}
                     className="font-semibold text-espresso hover:text-clay"
                   >
                     Edit
                   </button>
-                  <button
+                  <button hidden={!can("category:delete")}
                     type="button"
                     onClick={() => setDeleteTarget(cat)}
                     className="font-semibold text-clay hover:text-clay-dark"

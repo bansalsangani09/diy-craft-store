@@ -5,11 +5,7 @@ import {
   fetchProductReviews,
   fetchRelatedProducts,
 } from "@/features/products/catalogApi";
-import { ALL_KITS } from "@/features/products/sampleKits";
-
-export function generateStaticParams() {
-  return ALL_KITS.map((kit) => ({ slug: kit.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

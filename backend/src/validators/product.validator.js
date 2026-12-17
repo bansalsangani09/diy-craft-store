@@ -8,8 +8,8 @@ export function validateCreateProduct(body) {
   if (!body.description || typeof body.description !== "string" || body.description.trim().length < 10) {
     errors.push({ field: "description", message: "Description must be at least 10 characters" });
   }
-  if (!body.category || typeof body.category !== "string") {
-    errors.push({ field: "category", message: "Category slug is required" });
+  if (typeof body.category !== "string" || !body.category.trim()) {
+    errors.push({ field: "category", message: "Category is required" });
   }
   if (typeof body.price !== "number" || Number.isNaN(body.price) || body.price < 0) {
     errors.push({ field: "price", message: "Price must be a non-negative number" });

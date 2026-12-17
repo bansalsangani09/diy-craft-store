@@ -20,12 +20,13 @@ export async function addToWishlist(userId, productId) {
     throw new AppError("Product not found", 404);
   }
 
-  const user = await User.findByIdAndUpdate(
-    userId,
+  const user = await User.findOneAndUpdate(
+    { _id:userId, $or:[{wishlist: product._id},{"wishlist.99":{$exists:false}}] },
     { $addToSet: { wishlist: product._id } },
     { new: true }
   ).populate({ path: "wishlist", match: { isActive: true } });
 
+  if (!user) throw new AppError("Wishlist limit reached",409,"WISHLIST_LIMIT");
   return user.wishlist || [];
 }
 

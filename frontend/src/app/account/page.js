@@ -1,32 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { formatRoleLabel, useAuth } from "@/context/AuthContext";
 
+import CustomerHub from "./CustomerHub";
+
 function AccountContent() {
   const router = useRouter();
-  const { user, logout, resendVerification } = useAuth();
-  const [resendState, setResendState] = useState({ message: "", previewToken: "" });
-  const [resending, setResending] = useState(false);
-
-  async function handleResend() {
-    setResending(true);
-    try {
-      const res = await resendVerification();
-      setResendState({
-        message: res.message || "Verification email sent.",
-        previewToken: res.data?.verificationPreviewToken || "",
-      });
-    } catch (err) {
-      setResendState({ message: err.message || "Unable to send email.", previewToken: "" });
-    } finally {
-      setResending(false);
-    }
-  }
-
+  const { user, logout } = useAuth();
   async function handleLogout() {
     await logout();
     router.push("/");
@@ -74,43 +57,7 @@ function AccountContent() {
                 {formatRoleLabel(user.role)}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-charcoal">Email Status</dt>
-              <dd
-                className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
-                  user.isEmailVerified
-                    ? "bg-sage-soft text-sage-dark"
-                    : "bg-clay-soft text-clay-dark"
-                }`}
-              >
-                {user.isEmailVerified ? "Verified" : "Pending Verification"}
-              </dd>
-            </div>
           </dl>
-
-          {!user.isEmailVerified && (
-            <div className="mt-5 border-t border-sand pt-4">
-              <button
-                type="button"
-                disabled={resending}
-                onClick={handleResend}
-                className="rounded-full border border-sand bg-linen px-4 py-2 text-xs font-semibold text-espresso hover:bg-oat disabled:opacity-50"
-              >
-                {resending ? "Sending..." : "Resend Verification Email"}
-              </button>
-              {resendState.message && (
-                <p className="mt-2.5 text-xs text-charcoal">{resendState.message}</p>
-              )}
-              {resendState.previewToken && (
-                <Link
-                  href={`/verify-email?token=${encodeURIComponent(resendState.previewToken)}`}
-                  className="mt-1.5 inline-block text-xs font-semibold text-clay underline underline-offset-4"
-                >
-                  Verify Email Now &rarr;
-                </Link>
-              )}
-            </div>
-          )}
         </div>
 
         <div className="rounded-3xl border border-sand bg-white p-6 shadow-card">
@@ -135,6 +82,7 @@ function AccountContent() {
           </div>
         </div>
       </div>
+      <CustomerHub key={user.id || user._id}/>
     </main>
   );
 }

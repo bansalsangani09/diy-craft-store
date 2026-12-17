@@ -11,6 +11,7 @@ const SKILL_DESCRIPTIONS = {
   advanced: "Advanced — detailed multi-session craft",
 };
 
+import SaveKit from "@/components/SaveKit";
 export default function ProductDetailView({ kit, relatedKits = [], reviews = [] }) {
   const { addItem } = useCart();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -19,9 +20,9 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
   const [adding, setAdding] = useState(false);
   const [cartFeedback, setCartFeedback] = useState({ type: "", message: "" });
 
-  const variants = Array.isArray(kit.variants) ? kit.variants : [];
+  const variants = Array.isArray(kit.variants) ? kit.variants.filter(v=>v.isActive !== false) : [];
   const activeVariant = variants[selectedVariantIdx] || null;
-  const effectivePrice = Math.max(0, Number(kit.price) + Number(activeVariant?.priceDelta || 0));
+  const effectivePrice = Math.max(0, Number(kit.activePrice ?? kit.price) + Number(activeVariant?.priceDelta || 0));
 
   async function handleAddToCart() {
     setAdding(true);
@@ -44,7 +45,8 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
 
   const images = kit.images && kit.images.length > 0 ? kit.images : ["/images/hero-studio.jpg"];
   const activeImage = images[selectedImageIndex] || images[0];
-  const maxQty = Math.max(1, kit.stock || 1);
+  const available = Math.max(0, Math.min(kit.stock - (kit.reserved || 0), activeVariant ? activeVariant.stock - (activeVariant.reserved || 0) : kit.variants?.length ? 0 : Infinity));
+  const maxQty = Math.max(1, Math.min(10,available));
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -120,6 +122,7 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
           <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-espresso sm:text-4xl">
             {kit.name}
           </h1>
+          <SaveKit kit={kit}/>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             <div className="flex items-center gap-1.5">
@@ -130,15 +133,15 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
               <span className="text-charcoal">({kit.reviewCount || 0} maker reviews)</span>
             </div>
             <span className="text-sand">•</span>
-            <span className={kit.stock > 0 ? "font-medium text-sage-dark" : "font-medium text-clay-dark"}>
-              {kit.stock > 0 ? `In stock (${kit.stock} ready to ship)` : "Currently sold out"}
+            <span className={available > 0 ? "font-medium text-sage-dark" : "font-medium text-clay-dark"}>
+              {available > 0 ? `In stock (${available} ready to ship)` : "Currently sold out"}
             </span>
           </div>
 
           <div className="mt-6 flex items-baseline gap-3 border-y border-sand py-5">
-            <span className="font-serif text-3xl font-semibold text-espresso">${effectivePrice}</span>
+            <span className="font-serif text-3xl font-semibold text-espresso">₹{(effectivePrice/100).toFixed(2)}</span>
             <span className="text-sm text-charcoal">
-              Complete studio kit · Free US shipping over $75
+              Complete studio kit · Tracked delivery across India
             </span>
           </div>
 
@@ -152,7 +155,7 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
                   <button
                     key={`${variant.name}-${variant.value}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedVariantIdx(idx)}
+                    onClick={() => {setSelectedVariantIdx(idx); setQuantity(1)}}
                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
                       selectedVariantIdx === idx
                         ? "bg-espresso text-linen"
@@ -160,7 +163,7 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
                     }`}
                   >
                     {variant.value}
-                    {variant.priceDelta ? ` (+$${variant.priceDelta})` : ""}
+                    {variant.priceDelta ? ` (+₹${(variant.priceDelta/100).toFixed(2)})` : ""}
                   </button>
                 ))}
               </div>
@@ -198,13 +201,13 @@ export default function ProductDetailView({ kit, relatedKits = [], reviews = [] 
 
             <button
               type="button"
-              disabled={kit.stock === 0 || adding}
+              disabled={!available || quantity > maxQty || adding}
               onClick={handleAddToCart}
               className="flex-1 rounded-full bg-espresso px-7 py-3.5 text-sm font-semibold text-linen shadow-sm transition-colors hover:bg-clay disabled:cursor-not-allowed disabled:opacity-50"
             >
               {adding
                 ? "Adding..."
-                : `Add ${quantity} to Cart · $${effectivePrice * quantity}`}
+                : `Add ${quantity} to Cart · ₹${(effectivePrice * quantity/100).toFixed(2)}`}
             </button>
           </div>
 

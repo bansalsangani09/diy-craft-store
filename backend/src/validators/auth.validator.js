@@ -9,8 +9,8 @@ export function validateRegister(body) {
   if (!body.email || typeof body.email !== "string" || !EMAIL_REGEX.test(body.email.trim())) {
     errors.push({ field: "email", message: "Valid email is required" });
   }
-  if (!body.password || typeof body.password !== "string" || body.password.length < 8) {
-    errors.push({ field: "password", message: "Password must be at least 8 characters" });
+  if (!body.password || typeof body.password !== "string" || body.password.length < 8 || Buffer.byteLength(body.password) > 72) {
+    errors.push({ field: "password", message: "Use at least 8 characters and no more than 72 bytes" });
   }
   return errors;
 }
@@ -22,33 +22,6 @@ export function validateLogin(body) {
   }
   if (!body.password || typeof body.password !== "string") {
     errors.push({ field: "password", message: "Password is required" });
-  }
-  return errors;
-}
-
-export function validateForgotPassword(body) {
-  const errors = [];
-  if (!body.email || typeof body.email !== "string" || !EMAIL_REGEX.test(body.email.trim())) {
-    errors.push({ field: "email", message: "Valid email is required" });
-  }
-  return errors;
-}
-
-export function validateResetPassword(body) {
-  const errors = [];
-  if (!body.token || typeof body.token !== "string" || body.token.trim().length < 16) {
-    errors.push({ field: "token", message: "Valid reset token is required" });
-  }
-  if (!body.password || typeof body.password !== "string" || body.password.length < 8) {
-    errors.push({ field: "password", message: "New password must be at least 8 characters" });
-  }
-  return errors;
-}
-
-export function validateVerifyEmail(body) {
-  const errors = [];
-  if (!body.token || typeof body.token !== "string" || body.token.trim().length < 16) {
-    errors.push({ field: "token", message: "Valid verification token is required" });
   }
   return errors;
 }

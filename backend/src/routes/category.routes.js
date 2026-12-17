@@ -6,7 +6,7 @@ import {
   listCategories,
   updateCategory,
 } from "../controllers/category.controller.js";
-import { authenticate, authorizeRoles } from "../middleware/auth.middleware.js";
+import { authenticate, optionalAuthenticate, requirePermission } from "../middleware/auth.middleware.js";
 import { validateBody } from "../middleware/validate.middleware.js";
 import {
   validateCreateCategory,
@@ -15,23 +15,28 @@ import {
 
 const router = Router();
 
+router.use((req,res,next)=>{
+  if(req.method !== "GET" || req.query.includeInactive !== "true") return next();
+  return optionalAuthenticate(req,res,()=>requirePermission("category:view")(req,res,next));
+});
+
 router.get("/", listCategories);
 router.get("/:slug", getCategory);
 
 router.post(
   "/",
   authenticate,
-  authorizeRoles("admin", "super_admin"),
+  requirePermission("category:create"),
   validateBody(validateCreateCategory),
   createCategory
 );
 router.put(
   "/:id",
   authenticate,
-  authorizeRoles("admin", "super_admin"),
+  requirePermission("category:update"),
   validateBody(validateUpdateCategory),
   updateCategory
 );
-router.delete("/:id", authenticate, authorizeRoles("admin", "super_admin"), deleteCategory);
+router.delete("/:id", authenticate, requirePermission("category:delete"), deleteCategory);
 
 export default router;

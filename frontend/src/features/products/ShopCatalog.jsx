@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import { ALL_KITS, CRAFT_CATEGORIES } from "@/features/products/sampleKits";
 import { fetchCategories, fetchProducts } from "@/features/products/catalogApi";
 
 const SORT_OPTIONS = [
@@ -34,14 +33,15 @@ export default function ShopCatalog() {
   const urlPage = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
 
   const [searchInput, setSearchInput] = useState(urlSearch);
-  const [categories, setCategories] = useState(CRAFT_CATEGORIES);
-  const [kits, setKits] = useState(ALL_KITS.slice(0, PAGE_LIMIT));
+  const [categories, setCategories] = useState([]);
+  const [kits, setKits] = useState([]);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: PAGE_LIMIT,
-    total: ALL_KITS.length,
-    totalPages: Math.ceil(ALL_KITS.length / PAGE_LIMIT),
+    total: 0,
+    totalPages: 1,
   });
+  const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,6 +70,7 @@ export default function ShopCatalog() {
       limit: PAGE_LIMIT,
     }).then((result) => {
       if (!active) return;
+      setOffline(result.source === "offline");
       setKits(result.products);
       setPagination(result.pagination);
       setLoading(false);
@@ -78,6 +79,8 @@ export default function ShopCatalog() {
       active = false;
     };
   }, [urlCategory, urlSearch, urlSkill, urlSort, urlPage]);
+
+  if (offline && !loading) return <main className="p-16 text-center" role="alert">Catalog temporarily unavailable. <button className="underline" onClick={()=>location.reload()}>Try again</button></main>;
 
   function updateQuery(updates) {
     const params = new URLSearchParams(searchParams.toString());

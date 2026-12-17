@@ -4,7 +4,11 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    html { scroll-padding-top: 8rem; }
   }
 
   body {

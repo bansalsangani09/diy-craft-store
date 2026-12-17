@@ -7,17 +7,17 @@ export function validateAddCartItem(body) {
   }
   if (
     body.quantity !== undefined &&
-    (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 99)
+    (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 10)
   ) {
-    errors.push({ field: "quantity", message: "Quantity must be an integer between 1 and 99" });
+    errors.push({ field: "quantity", message: "Quantity must be an integer between 1 and 10" });
   }
   return errors;
 }
 
 export function validateUpdateCartQuantity(body) {
   const errors = [];
-  if (!Number.isInteger(body.quantity) || body.quantity < 0 || body.quantity > 99) {
-    errors.push({ field: "quantity", message: "Quantity must be an integer between 0 and 99" });
+  if (!Number.isInteger(body.quantity) || body.quantity < 0 || body.quantity > 10) {
+    errors.push({ field: "quantity", message: "Quantity must be an integer between 0 and 10" });
   }
   return errors;
 }

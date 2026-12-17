@@ -1,6 +1,16 @@
 import mongoose from "mongoose";
+
+
 export default async function connectDB() {
-  if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is missing");
-  await mongoose.connect(process.env.MONGODB_URI);
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is missing");
+
+
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  await mongoose.connect(uri);
   console.log("MongoDB connected");
+  return mongoose.connection;
 }

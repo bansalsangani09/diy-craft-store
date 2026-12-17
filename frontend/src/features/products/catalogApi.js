@@ -1,17 +1,12 @@
-import {
-  ALL_KITS,
-  CRAFT_CATEGORIES,
-  getProductBySlug,
-  getRelatedKits,
-} from "@/features/products/sampleKits";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api";
+const API_BASE = typeof window === "undefined"
+  ? (process.env.BACKEND_ORIGIN?.replace(/\/$/, "") || (process.env.VERCEL ? "https://diy-craft-store.onrender.com" : "http://localhost:5000")) + "/api"
+  : "/api";
 
 async function safeGet(path) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(15000),
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.success === false) {
@@ -20,85 +15,8 @@ async function safeGet(path) {
   return payload;
 }
 
-function filterAndSortFallback(params = {}) {
-  const {
-    category = "all",
-    search = "",
-    skillLevel = "all",
-    sort = "featured",
-    featured,
-    bestSeller,
-    newArrival,
-    page = 1,
-    limit = 12,
-  } = params;
-
-  const term = String(search || "").trim().toLowerCase();
-  const filtered = ALL_KITS.filter((kit) => {
-    if (!kit.isActive) return false;
-    if (category && category !== "all" && kit.category !== category) return false;
-    if (skillLevel && skillLevel !== "all" && kit.skillLevel !== skillLevel) return false;
-    if (featured === "true" && !kit.isFeatured) return false;
-    if (bestSeller === "true" && !kit.isBestSeller) return false;
-    if (newArrival === "true" && !kit.isNewArrival) return false;
-
-    if (term) {
-      const haystack = [
-        kit.name,
-        kit.description,
-        kit.categoryLabel,
-        kit.skillLevel,
-        ...(kit.kitContents || []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!haystack.includes(term)) return false;
-    }
-    return true;
-  });
-
-  const sorted = [...filtered];
-  switch (sort) {
-    case "best-sellers":
-      sorted.sort(
-        (a, b) => Number(b.isBestSeller) - Number(a.isBestSeller) || b.reviewCount - a.reviewCount
-      );
-      break;
-    case "newest":
-      sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      break;
-    case "price-asc":
-      sorted.sort((a, b) => a.price - b.price);
-      break;
-    case "price-desc":
-      sorted.sort((a, b) => b.price - a.price);
-      break;
-    case "rating":
-      sorted.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
-      break;
-    case "featured":
-    default:
-      sorted.sort(
-        (a, b) => Number(b.isFeatured) - Number(a.isFeatured) || b.reviewCount - a.reviewCount
-      );
-      break;
-  }
-
-  const pageNum = Math.max(1, Number(page) || 1);
-  const limitNum = Math.max(1, Number(limit) || 12);
-  const total = sorted.length;
-  const start = (pageNum - 1) * limitNum;
-
-  return {
-    products: sorted.slice(start, start + limitNum),
-    pagination: {
-      page: pageNum,
-      limit: limitNum,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / limitNum)),
-    },
-    source: "fallback",
-  };
+export async function fetchHome() {
+  try { return (await safeGet("/cms/home")).data; } catch { return {}; }
 }
 
 export async function fetchCategories() {
@@ -108,9 +26,9 @@ export async function fetchCategories() {
       return result.data;
     }
   } catch {
-    // Fallback to local starter catalog when backend is offline
+    return [];
   }
-  return CRAFT_CATEGORIES;
+  return [];
 }
 
 export async function fetchProducts(params = {}) {
@@ -134,7 +52,7 @@ export async function fetchProducts(params = {}) {
       source: "api",
     };
   } catch {
-    return filterAndSortFallback(params);
+    return { products: [], pagination: { page: 1, total: 0, totalPages: 1 }, source: "offline" };
   }
 }
 
@@ -143,9 +61,9 @@ export async function fetchProductBySlug(slug) {
     const result = await safeGet(`/products/${encodeURIComponent(slug)}`);
     if (result.data) return result.data;
   } catch {
-    // Fallback to local starter catalog when backend is offline
+    return null;
   }
-  return getProductBySlug(slug);
+  return null;
 }
 
 export async function fetchRelatedProducts(slug, category, limit = 4) {
@@ -161,7 +79,7 @@ export async function fetchRelatedProducts(slug, category, limit = 4) {
     );
     return [...sameCategory, ...extras].slice(0, limit);
   } catch {
-    return getRelatedKits(slug, category, limit);
+    return [];
   }
 }
 

@@ -6,12 +6,10 @@ import { apiRequest } from "@/services/api";
 
 const CartContext = createContext(null);
 const GUEST_STORAGE_KEY = "craft_cart_v1";
-const FREE_SHIPPING_THRESHOLD = 75;
-
-function computeGuestSummary(items) {
+function computeGuestSummary(items, { flatFee = 9900, freeShippingThreshold = 149900 } = {}) {
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingFee = items.length === 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 9;
+  const shippingFee = items.length === 0 ? 0 : subtotal >= freeShippingThreshold ? 0 : flatFee;
   return {
     items,
     itemCount,
@@ -20,8 +18,8 @@ function computeGuestSummary(items) {
     couponCode: null,
     shippingEstimate: {
       shippingFee,
-      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-      remainingForFreeShipping: Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal),
+      freeShippingThreshold: freeShippingThreshold,
+      remainingForFreeShipping: Math.max(0, freeShippingThreshold - subtotal),
     },
     total: subtotal + shippingFee,
   };
@@ -49,11 +47,17 @@ function writeGuestItems(items) {
 
 export function CartProvider({ children }) {
   const { user, loading: authLoading } = useAuth();
+  const [cartError, setCartError] = useState("");
+  const [rates, setRates] = useState({});
+  useEffect(() => {
+    if (!user) apiRequest("/shipping/rates").then(res => setRates(res.data)).catch(() => {});
+  }, [user]);
   const [cart, setCart] = useState(() => computeGuestSummary([]));
   const [loading, setLoading] = useState(false);
 
   const loadAuthenticatedCart = useCallback(async () => {
     setLoading(true);
+    setCartError("");
     try {
       const guestItems = readGuestItems();
       if (guestItems.length > 0) {
@@ -72,8 +76,8 @@ export function CartProvider({ children }) {
         const res = await apiRequest("/cart");
         setCart(res.data);
       }
-    } catch {
-      // Keep current cart state if offline
+    } catch (error) {
+      setCartError(error.message || "Could not load your cart");
     } finally {
       setLoading(false);
     }
@@ -84,6 +88,7 @@ export function CartProvider({ children }) {
     if (user) {
       loadAuthenticatedCart();
     } else {
+      setCartError('');
       setCart(computeGuestSummary(readGuestItems()));
     }
   }, [user, authLoading, loadAuthenticatedCart]);
@@ -91,7 +96,7 @@ export function CartProvider({ children }) {
   async function addItem(product, quantity = 1, variant = null) {
     const productId = product._id || product.id;
     const priceDelta = Number(variant?.priceDelta || 0);
-    const unitPrice = Math.max(0, Number(product.price) + priceDelta);
+    const unitPrice = Math.max(0, Number(product.activePrice ?? product.price) + priceDelta);
 
     if (user && productId && /^[a-f0-9]{24}$/i.test(String(productId))) {
       const res = await apiRequest("/cart/items", {
@@ -111,8 +116,8 @@ export function CartProvider({ children }) {
     );
 
     if (idx !== -1) {
-      const nextQty = Math.min(product.stock || 99, current[idx].quantity + quantity);
-      current[idx] = { ...current[idx], quantity: nextQty };
+      const nextQty = Math.min(10,product.stock, current[idx].quantity + quantity);
+      current[idx] = { ...current[idx], quantity: nextQty, product: {...current[idx].product, price:unitPrice} };
     } else {
       current.push({
         product: {
@@ -157,7 +162,7 @@ export function CartProvider({ children }) {
           )
         : current.map((i) =>
             i.product.id === productId && (!variantValue || i.variant?.value === variantValue)
-              ? { ...i, quantity: Math.min(i.product.stock || 99, quantity) }
+              ? { ...i, quantity: Math.min(10,i.product.stock ?? 10, quantity) }
               : i
           );
     writeGuestItems(updated);
@@ -219,8 +224,9 @@ export function CartProvider({ children }) {
   return (
     <CartContext.Provider
       value={{
-        ...cart,
-        loading,
+        ...(user ? cart : computeGuestSummary(cart.items, rates)),
+        loading: loading || authLoading,
+        cartError,
         addItem,
         updateQuantity,
         removeItem,
