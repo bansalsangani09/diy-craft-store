@@ -1,6 +1,6 @@
 ﻿# Craft & Create | PWA implementation — 18 December 2026
 
-**Implementation: 100% of planned code changes. Release verification: partial.** Local production builds only. No commit, push or deployment. The deployed MVP is unchanged.
+**Implementation: 100% of planned code changes. Deployed to [production](https://diy-craft-store.vercel.app/) on 18 December 2026.** Physical-device verification is outstanding.
 
 ## Install
 First visit online over HTTPS (localhost for development). Registration runs in production builds only.
@@ -30,7 +30,7 @@ Modified under frontend:
 
 Documentation: this report plus BASIC_MVP_CHECKLIST.md, PROJECT_COMPLETION_REPORT.md and SESSION_HANDOVER.md. No backend or dependency changes.
 
-## Verification
+## Local verification before release
 - Next.js 15.5.29 production build passed twice. Local production server on port 3210 with isolated seeded MongoDB and the existing Express backend.
 - Chromium DevTools Protocol (not a manual Application panel inspection): no manifest or installability errors on desktop and Pixel 5 emulation. Both sizes of regular and maskable PNGs decoded correctly. Root worker controlled pages; JavaScript and manifest MIME types and revalidation headers verified.
 - Installed and launched in a disposable desktop Chromium profile via DevTools. Default automated launch reported browser mode; after explicitly selecting standalone in Chromium app settings, the launched window reported standalone and no install button. Uninstalled after testing.
@@ -39,5 +39,13 @@ Documentation: this report plus BASIC_MVP_CHECKLIST.md, PROJECT_COMPLETION_REPOR
 - Cache inspection after customer, login, protected admin/account, cart, checkout and shop navigation: 31 entries, all static or fallback resources; no API or transaction data. Anonymous protected routes redirected to login.
 - All 19 isolated backend integration groups passed, including customer/admin operations. Razorpay sandbox read checks passed. Browser guest checkout returned quote 200, order 201, payment verification 200 and Paid confirmation for test order ORD-20261218-000006 via demo netbanking. Earlier incomplete sandbox attempts were not confirmed. No live charge or new gateway refund. Do not replay fixtures.
 
-## Remaining release checks
-After approval and HTTPS deployment, inspect Chrome DevTools → Application → Manifest, Service Workers and Cache Storage. Confirm the native install flow and default launch mode on desktop and physical Android, and Home Screen launch/safe areas in real iOS Safari. Repeat offline/reconnect and update checks across approved Vercel releases. No physical device, manual DevTools panel or deployed-PWA result is claimed.
+## Production verification ? 18 December 2026
+
+GitHub main b1d5ca2 triggered the existing Vercel production project (dpl_DHQ9VLRXHj3Mmwn3PNDyaTKhUcH3, Ready). No backend, database configuration or environment changes. Staged changes checked against local credential values and common secret patterns; no matches.
+
+- HTTP redirected to HTTPS (308), HSTS present. HTTPS Chromium reported secure context, no manifest/installability errors, standalone manifest, correct PNG dimensions including Apple 180, root worker activated, JavaScript MIME, no-cache revalidation and scope /. Native beforeinstallprompt fired and the footer showed Install App. No physical installation claimed.
+- Offline status, fallback on /admin, saved About reading and automatic online return verified in Chromium. All 33 Cache Storage entries were static assets or fallback resources, not commerce data. Same-build worker update check succeeded. Cross-version waiting and cleanup were tested locally as described above.
+- Home, shop, login, cart and checkout loaded. Guest product selection reached the shipping form. Protected account/admin redirected to login; anonymous admin API returned 401. Proxied backend health passed. Existing Razorpay test credentials passed read-only orders, payments, refunds and settlement checks. No production order, refund, authenticated admin write or database migration was run. Paid checkout and authenticated workflows are backed by the isolated tests above, not a new production transaction.
+
+## Physical verification still required
+On Android Chrome and iOS Safari use the install steps above. Launch from the Home Screen and check app-window mode, icon, safe areas and hidden install control. Visit About online, enable airplane mode and reload; verify saved reading and an offline notice. Open checkout offline and confirm no payment can start. Reconnect and verify recovery. On the next release check the update notice outside checkout, close all windows and reopen. Desktop DevTools Application panel can be used to confirm root scope, active worker and static-only Cache Storage. No manual panel or physical device result claimed.

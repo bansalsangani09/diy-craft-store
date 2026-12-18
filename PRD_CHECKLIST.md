@@ -61,4 +61,3 @@ Source: PRD_Final.md in Downloads, sections 5.11 and 6. All modules remain parti
 | M Settings | Group editor; zone persistence, payment mask tested | Validation, all settings consumers and role matrix |
 
 Storefront/account, policies, SMTP delivery, live payments, security and deployment remain open. See acceptance floor above.
-

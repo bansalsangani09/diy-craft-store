@@ -72,5 +72,7 @@ Configuration: NEXT_PUBLIC_API_BASE_URL; NODE_ENV, PORT, MONGODB_URI, CLIENT_URL
 
 </details>
 
-## PWA follow-up — local only
-Production build, 19 backend test groups and Razorpay Test Mode paid checkout passed. See [PWA implementation and verification limits](./PWA_IMPLEMENTATION_REPORT.md). The earlier release status applies only to the MVP.
+## PWA release - 18 December 2026
+- [x] Approved and pushed b1d5ca2 to main. Existing [Vercel production site](https://diy-craft-store.vercel.app/) Ready. HTTPS, manifest, icons, worker, install offer, offline recovery, cache contents, storefront, guest checkout form and access guards checked. Render, database configuration and environment unchanged.
+- [x] Isolated paid Razorpay Test Mode checkout and 19 integration groups passed before release; gateway read checks passed at release. Do not replay test fixtures.
+- [ ] Physical Android and iOS installation and launch checks. See [PWA report](./PWA_IMPLEMENTATION_REPORT.md) for evidence and limitations.

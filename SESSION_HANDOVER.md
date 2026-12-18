@@ -57,5 +57,7 @@ Additional backlog after payment recovery:
 
 </details>
 
-## PWA handover — not pushed or deployed
-See [PWA report](./PWA_IMPLEMENTATION_REPORT.md). Keep the new public assets, worker route, components and untracked reports together. Use a production build to test. Do not replay isolated test order ORD-20261218-000006. Await approval before push or deployment; physical installs and Vercel checks remain.
+## PWA release - 18 December 2026
+- [x] Approved and pushed b1d5ca2 to main. Existing [Vercel production site](https://diy-craft-store.vercel.app/) Ready. HTTPS, manifest, icons, worker, install offer, offline recovery, cache contents, storefront, guest checkout form and access guards checked. Render, database configuration and environment unchanged.
+- [x] Isolated paid Razorpay Test Mode checkout and 19 integration groups passed before release; gateway read checks passed at release. Do not replay test fixtures.
+- [ ] Physical Android and iOS installation and launch checks. See [PWA report](./PWA_IMPLEMENTATION_REPORT.md) for evidence and limitations.

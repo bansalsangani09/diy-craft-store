@@ -29,6 +29,7 @@ This is the source of truth for the simplified MVP. The older PRD and its checkl
 ## Deferred
 Email verification, OTP/2FA, SMTP/password recovery, staff-role UI, courier APIs, statutory tax invoicing, settlement and advanced reconciliation, advanced bundles, marketing automation, loyalty, AI and advanced analytics. Demo receipts are not tax invoices. No live payments.
 
-## PWA extension (separate from deployed MVP)
-- [x] Install support, public offline reading, transaction exclusions, safe updates and local production checks. See [PWA report](./PWA_IMPLEMENTATION_REPORT.md).
-- [ ] Approval, HTTPS release and physical-device validation.
+## PWA release - 18 December 2026
+- [x] Approved and pushed b1d5ca2 to main. Existing [Vercel production site](https://diy-craft-store.vercel.app/) Ready. HTTPS, manifest, icons, worker, install offer, offline recovery, cache contents, storefront, guest checkout form and access guards checked. Render, database configuration and environment unchanged.
+- [x] Isolated paid Razorpay Test Mode checkout and 19 integration groups passed before release; gateway read checks passed at release. Do not replay test fixtures.
+- [ ] Physical Android and iOS installation and launch checks. See [PWA report](./PWA_IMPLEMENTATION_REPORT.md) for evidence and limitations.
