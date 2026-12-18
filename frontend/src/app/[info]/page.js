@@ -6,10 +6,22 @@ const pages={about:"about",shipping:"shipping-policy",returns:"returns-policy",p
 export default function Info(){
   const {info}=useParams();
   if(!Object.hasOwn(pages,info))notFound();
-  return <Content key={info} slug={pages[info]}/>;
+  return <Content key={info} info={info} slug={pages[info]}/>;
 }
-function Content({slug}){
+function pageText(body){
+  return new DOMParser().parseFromString(body.replace(/<\/(p|h[1-6]|li)>/gi,"$&\n"),"text/html").body.textContent;
+}
+function Content({slug,info}){
   const [data,set]=useState(null),[message,show]=useState(""),[busy,wait]=useState(false);
+  useEffect(()=>{
+    if (!data || info === "contact") return;
+    const text = info === "faq"
+      ? data.map(f => f.question + "\n" + f.answer).join("\n\n")
+      : pageText(data.body);
+    try {
+      localStorage.setItem("craft:reading:" + info, text);
+    } catch { /* Reading remains available online when storage is disabled. */ }
+  },[info,data]);
   useEffect(()=>{
     if(slug==="contact"){
       apiRequest("/cms/home").then(r=>set(r.data.store)).catch(()=>{});
@@ -33,6 +45,6 @@ function Content({slug}){
         {k==="message"?<textarea name={k} required minLength={10} className="block w-full rounded-xl border p-3"/>:<input name={k} required type={k==="email"?"email":"text"} className="block w-full rounded-xl border p-3"/>}</label>)}
       <button disabled={busy} className="rounded-full bg-espresso p-3 text-white">Send message</button>
     </form>:slug==="faq"?data?.map(f=><details key={f._id}><summary className="cursor-pointer font-semibold">{f.question}</summary>{f.answer}</details>):
-    data&&<article className="whitespace-pre-line leading-8">{new DOMParser().parseFromString(data.body.replace(/<\/(p|h[1-6]|li)>/gi,"$&\n"),"text/html").body.textContent}</article>}
+    data&&<article className="whitespace-pre-line leading-8">{pageText(data.body)}</article>}
   </main>
 }

@@ -2,6 +2,9 @@ const API = "/api";
 
 let refreshPending;
 export async function apiRequest(path, options = {}, retry = true) {
+  if (typeof window !== "undefined" && !navigator.onLine && options.method && options.method !== "GET") {
+    throw new Error("You're offline. Reconnect before continuing.");
+  }
   const response = await fetch(`${API}${path}`, {
     ...options,
     credentials: "include",

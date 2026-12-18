@@ -12,6 +12,7 @@
   }
 
   body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     margin: 0;
     background-color: #faf7f2;
     color: #1f1b18;

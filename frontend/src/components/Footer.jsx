@@ -30,6 +30,7 @@ export default function Footer() {
             <Link href="/" className="inline-block font-serif text-2xl font-semibold tracking-tight">
               Craft &amp; Create
             </Link>
+            <div id="install-app" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-linen/75">
               Modern DIY craft kits thoughtfully designed for unhurried, screen-free evenings.
               Every box arrives with small-batch natural materials, reusable tools, and calm

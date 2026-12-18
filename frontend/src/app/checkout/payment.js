@@ -1,5 +1,6 @@
 let sdk;
 export async function pay(payment){
+  if (!navigator.onLine) throw new Error("Reconnect to start payment.");
   if(!payment.keyId?.startsWith("rzp_test_")||payment.isTestStub)throw new Error("Test gateway unavailable");
   if(!window.Razorpay){
     sdk??=new Promise((resolve,reject)=>{
@@ -34,6 +35,7 @@ export async function pay(payment){
       reject(new Error("Payment failed. Retry this order before the stock reservation expires."));
       checkout.close();
     });
+    if (!navigator.onLine) throw new Error("Reconnect to start payment.");
     checkout.open();
   });
 }
