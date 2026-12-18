@@ -1,4 +1,4 @@
-﻿# Craft & Create | PWA implementation — 18 December 2026
+# Craft & Create | PWA implementation — 18 December 2026
 
 **Implementation: 100% of planned code changes. Deployed to [production](https://diy-craft-store.vercel.app/) on 18 December 2026.** Physical-device verification is outstanding.
 
@@ -44,7 +44,7 @@ Documentation: this report plus BASIC_MVP_CHECKLIST.md, PROJECT_COMPLETION_REPOR
 GitHub main b1d5ca2 triggered the existing Vercel production project (dpl_DHQ9VLRXHj3Mmwn3PNDyaTKhUcH3, Ready). No backend, database configuration or environment changes. Staged changes checked against local credential values and common secret patterns; no matches.
 
 - HTTP redirected to HTTPS (308), HSTS present. HTTPS Chromium reported secure context, no manifest/installability errors, standalone manifest, correct PNG dimensions including Apple 180, root worker activated, JavaScript MIME, no-cache revalidation and scope /. Native beforeinstallprompt fired and the footer showed Install App. No physical installation claimed.
-- Offline status, fallback on /admin, saved About reading and automatic online return verified in Chromium. All 33 Cache Storage entries were static assets or fallback resources, not commerce data. Same-build worker update check succeeded. Cross-version waiting and cleanup were tested locally as described above.
+- Offline status, fallback on /admin, saved About reading and automatic online return verified in Chromium. All 33 Cache Storage entries were static assets or fallback resources, not commerce data. Same-build worker update check succeeded. Cross-version update also passed on production from b1d5ca2 to b98f40a (Vercel dpl_CWoNHHzrPybjPYjHX3ishvFBdxnm, Ready). The notice appeared on About, disappeared during checkout, and the new worker waited until the tab closed. After reopening, only the new cache remained. Offline checkout fallback and online recovery passed again.
 - Home, shop, login, cart and checkout loaded. Guest product selection reached the shipping form. Protected account/admin redirected to login; anonymous admin API returned 401. Proxied backend health passed. Existing Razorpay test credentials passed read-only orders, payments, refunds and settlement checks. No production order, refund, authenticated admin write or database migration was run. Paid checkout and authenticated workflows are backed by the isolated tests above, not a new production transaction.
 
 ## Physical verification still required
