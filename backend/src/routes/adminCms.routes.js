@@ -4,10 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import * as cmsExt from "../services/cmsExtended.service.js";
 
 const router = Router();
-router.use(authenticate, (_req, res, next) => {
-  res.set("Cache-Control", "private, no-store");
-  next();
-});
+router.use(authenticate);
 
 // Blogs
 router.get("/blogs", requirePermission("content:view"), asyncHandler(async (req, res) => {

@@ -100,6 +100,10 @@ function mountApi(prefix) {
   app.use(`${prefix}/wishlist`, wishlistRoutes);
   app.use(`${prefix}/addresses`, addressRoutes);
   app.use(`${prefix}/reviews`, reviewRoutes);
+  app.use(`${prefix}/admin`, (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
   app.use(`${prefix}/admin`, adminRoutes);
   app.use(`${prefix}/admin`, adminCmsRoutes);
   app.use(`${prefix}/orders`, orderRoutes);
