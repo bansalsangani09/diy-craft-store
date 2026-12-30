@@ -13,6 +13,8 @@ Production: Render serves the extended CMS endpoints. The Vercel production alia
 
 Acceptance remains open for authenticated production CMS sessions (Admin and Content Manager) and direct Cloudinary file upload. Render has no published cancellation policy. Blog, jobs, partners and testimonial feeds were empty at the production check; publish only supplied and approved content.
 
+Use the Git-connected Vercel deployment path. The Vercel CLI ignore list excludes all backend files and environment files from ad-hoc frontend uploads.
+
 CMS setup, module map, role boundaries and external dependencies: [CMS checklist](./CMS_IMPLEMENTATION_CHECKLIST.md).
 
 ## Hunarloom rebrand - local, not deployed
