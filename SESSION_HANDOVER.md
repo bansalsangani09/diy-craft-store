@@ -7,6 +7,12 @@ Local release candidate: Chromium at 390 px rendered all 10 public sections, the
 
 Before deployment, the live domain and installed PWA endpoints were reachable, but blog, careers, partners, testimonials, cancellation, and the extended CMS endpoints returned 404. These baseline results are not CMS acceptance.
 
+Local browser verification covered Content Manager login/role restrictions, blog create/edit/delete and draft preview/publish, About/navigation/SEO saves, partner visibility, testimonial homepage featuring, media URL management, enquiry intake/resolution, career application/resume download, and FAQ/policy/banner management. Public content changed on reload without restarting or rebuilding. A controlling service worker served the offline shell and did not persist CMS API or blog navigation data.
+
+Production: Render serves the extended CMS endpoints. The Vercel production alias serves all ten section types (including product detail and all five policy routes), storefront/account entry points, and the PWA worker and manifest. Anonymous admin and private download requests return 401. No production content writes, deletions or real payments were used for verification. A mobile browser also added a local fixture product to the cart and reached the checkout form without placing an order.
+
+Acceptance remains open for authenticated production CMS sessions (Admin and Content Manager) and direct Cloudinary file upload. Render has no published cancellation policy. Blog, jobs, partners and testimonial feeds were empty at the production check; publish only supplied and approved content.
+
 CMS setup, module map, role boundaries and external dependencies: [CMS checklist](./CMS_IMPLEMENTATION_CHECKLIST.md).
 
 ## Hunarloom rebrand - local, not deployed

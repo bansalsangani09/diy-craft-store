@@ -14,10 +14,18 @@ try {
   await connectDB();
   const contentManager = DEFAULT_ROLES.find(({ key }) => key === "content_manager");
   await Role.updateOne({ key: contentManager.key }, { $setOnInsert: contentManager }, { upsert: true });
-  await Permission.bulkWrite(PERMISSION_CATALOG.filter(({ module }) => ["career", "media", "enquiry"].includes(module))
-    .map((permission) => ({
+  const cmsPermissions = PERMISSION_CATALOG.filter(({ module }) => ["career", "media", "enquiry"].includes(module));
+  await Permission.bulkWrite(cmsPermissions.map((permission) => ({
       updateOne: { filter: { key: permission.key }, update: { $setOnInsert: permission }, upsert: true },
-    })));
+  })));
+  // Extend only the original, unmodified Store Manager role. Preserve custom role assignments.
+  const additions = cmsPermissions.map(({ key }) => key);
+  const storeManager = DEFAULT_ROLES.find(({ key }) => key === "store_manager");
+  const originalKeys = storeManager.permissionKeys.filter((key) => !additions.includes(key));
+  await Role.updateOne(
+    { key: storeManager.key, isSystem: true, permissionKeys: { $all: originalKeys, $size: originalKeys.length } },
+    { $addToSet: { permissionKeys: { $each: additions } } },
+  );
   app.listen(PORT, () => console.log(`API running on ${PORT}`));
 
   async function pollRefunds(){

@@ -23,22 +23,25 @@ async function provisionAdmin() {
   const email = (args.email || process.env.PROVISION_ADMIN_EMAIL || "").toLowerCase().trim();
   const password = args.password || process.env.PROVISION_ADMIN_PASSWORD || "";
   const name = (args.name || process.env.PROVISION_ADMIN_NAME || "Studio Admin").trim();
-  const role = "admin";
+  const role = args.role || "admin";
 
   if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
     throw new Error("Provide a valid --email or PROVISION_ADMIN_EMAIL");
   }
-  if (!["admin", "super_admin"].includes(role)) {
-    throw new Error("--role must be 'admin' or 'super_admin'");
+  if (!["admin", "content_manager"].includes(role)) {
+    throw new Error("--role must be 'admin' or 'content_manager'");
   }
 
   await connectDB();
 
   const existing = await User.findOne({ email });
-  const roleKey = role === "super_admin" ? "super_admin" : "store_manager";
+  const roleKey = role === "content_manager" ? "content_manager" : "store_manager";
   const roleDoc = await Role.findOne({ key: roleKey });
 
   if (existing) {
+    if (existing.role !== role && (role === "content_manager" || existing.role === "super_admin" || existing.role === "content_manager")) {
+      throw new Error("Use a separate account; provisioning will not change this account's role");
+    }
     existing.role = role;
     existing.status = "active";
     existing.isActive = true;
