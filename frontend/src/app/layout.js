@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Pwa from "@/components/Pwa";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { fetchCmsGroup } from "@/features/products/catalogApi";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ export const viewport = {
   viewportFit: "cover",
 };
 
-export const metadata = {
+const defaultMetadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://hunarloom.cv"),
   openGraph: {
     siteName: "Hunarloom",
@@ -40,15 +41,36 @@ export const metadata = {
     "Modern, tactile DIY craft kits for adults—pottery, rug tufting, macramé, candle-making, and paint-by-numbers with video workshops.",
 };
 
-export default function RootLayout({ children }) {
+export async function generateMetadata() {
+  const seo = await fetchCmsGroup("seo");
+  if (!seo) return defaultMetadata;
+  const title = seo.siteTitle || defaultMetadata.title;
+  const description = seo.metaDescription || defaultMetadata.description;
+  return {
+    ...defaultMetadata,
+    metadataBase: seo.canonicalBase ? new URL(seo.canonicalBase) : defaultMetadata.metadataBase,
+    title,
+    description,
+    robots: { index: seo.robotsIndex, follow: seo.robotsIndex },
+    openGraph: {
+      ...defaultMetadata.openGraph,
+      title,
+      description,
+      images: seo.ogImage ? [seo.ogImage] : defaultMetadata.openGraph.images,
+    },
+  };
+}
+
+export default async function RootLayout({ children }) {
+  const navigation = await fetchCmsGroup("navigation");
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${plusJakartaSans.variable}`}>
       <body className="flex min-h-screen flex-col bg-linen font-sans text-espresso antialiased">
         <AuthProvider>
           <CartProvider>
-            <Navbar />
+            <Navbar navigation={navigation} />
             <div className="flex-1">{children}</div>
-            <Footer />
+            <Footer navigation={navigation} />
             <Pwa />
           </CartProvider>
         </AuthProvider>

@@ -8,12 +8,14 @@ import { useCart } from "@/context/CartContext";
 
 const NAV_LINKS = [
   { label: "Shop All", href: "/shop" },
-  { label: "Categories", href: "/#categories" },
-  { label: "Best Sellers", href: "/#collections" },
-  { label: "New Arrivals", href: "/shop?sort=newest" },
+  { label: "About", href: "/about" },
+  { label: "Blog", href: "/blog" },
+  { label: "Careers", href: "/careers" },
+  { label: "Contact", href: "/contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ navigation }) {
+  const links = navigation?.headerLinks ?? NAV_LINKS;
   const router = useRouter();
   useEffect(() => {
     function fallbackImage(event) {
@@ -69,15 +71,15 @@ export default function Navbar() {
               Hunarloom
             </span>
             <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-charcoal">
-              Adult Craft Studio
+              {navigation?.tagline ?? "Adult Craft Studio"}
             </span>
           </span>
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex">
-          {NAV_LINKS.map((item) => (
+          {links.map((item) => (
             <Link
-              key={item.label}
+              key={item.href + item.label}
               href={item.href}
               className="text-sm font-medium text-charcoal transition-colors hover:text-espresso"
             >
@@ -237,10 +239,10 @@ export default function Navbar() {
             />
           </form>
 
-          <div className="flex flex-col space-y-1">
-            {NAV_LINKS.map((item) => (
+          <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
+            {links.map((item) => (
               <Link
-                key={item.label}
+                key={item.href + item.label}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-xl px-3 py-2.5 text-base font-medium text-espresso transition-colors hover:bg-oat"
@@ -248,7 +250,7 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-sand pt-4">
             {user ? (
               <>

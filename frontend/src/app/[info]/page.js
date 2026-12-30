@@ -3,7 +3,7 @@ import { brandedCopy } from "@/services/branding";
 import {useParams,notFound} from "next/navigation";
 import {useState,useEffect} from "react";
 import {apiRequest} from "@/services/api";
-const pages={about:"about",shipping:"shipping-policy",returns:"returns-policy",privacy:"privacy-policy",terms:"terms",faq:"faq",contact:"contact"};
+const pages={about:"about",shipping:"shipping-policy",returns:"returns-policy",cancellation:"cancellation-policy",privacy:"privacy-policy",terms:"terms",faq:"faq",contact:"contact"};
 export default function Info(){
   const {info}=useParams();
   if(!Object.hasOwn(pages,info))notFound();
@@ -28,7 +28,12 @@ function Content({slug,info}){
       apiRequest("/cms/home").then(r=>set(brandedCopy(r.data.store))).catch(()=>{});
       return;
     }
-    apiRequest(slug==="faq"?"/cms/faqs":"/cms/pages/"+slug).then(r=>set(brandedCopy(r.data))).catch(e=>show(e.message));
+    apiRequest(slug==="faq"?"/cms/faqs":"/cms/pages/"+slug).then(r=>set(brandedCopy(r.data))).catch(e=>{
+      if (e.status === 404) {
+        try { localStorage.removeItem("craft:reading:" + info); } catch { /* Storage may be disabled. */ }
+      }
+      show(e.message);
+    });
   },[slug]);
   async function contact(e){
     e.preventDefault();const form=e.currentTarget;wait(true);
@@ -46,6 +51,12 @@ function Content({slug,info}){
         {k==="message"?<textarea name={k} required minLength={10} className="block w-full rounded-xl border p-3"/>:<input name={k} required type={k==="email"?"email":"text"} className="block w-full rounded-xl border p-3"/>}</label>)}
       <button disabled={busy} className="rounded-full bg-espresso p-3 text-white">Send message</button>
     </form>:slug==="faq"?data?.map(f=><details key={f._id}><summary className="cursor-pointer font-semibold">{f.question}</summary>{f.answer}</details>):
-    data&&<article className="whitespace-pre-line leading-8">{pageText(data.body)}</article>}
+    data&&<>
+      <p className="text-xs text-charcoal">
+        Last updated: {new Date(data.updatedAt || data.publishedAt || Date.now()).toLocaleDateString("en-IN")}
+        {data.approvalStatus && data.approvalStatus !== "approved" ? " · Pending final legal review" : ""}
+      </p>
+      <article className="whitespace-pre-line leading-8">{pageText(data.body)}</article>
+    </>}
   </main>
 }

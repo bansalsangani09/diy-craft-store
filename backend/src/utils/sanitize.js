@@ -1,3 +1,5 @@
+import sanitizeHtml from "sanitize-html";
+
 export function stripMongoOperators(value) {
   if (Array.isArray(value)) {
     return value.map(stripMongoOperators);
@@ -5,7 +7,7 @@ export function stripMongoOperators(value) {
   if (value && typeof value === "object" && !(value instanceof Date)) {
     const clean = {};
     for (const [k, v] of Object.entries(value)) {
-      if (k.startsWith("$") || k.includes(".")) continue;
+      if (k.startsWith("$") || k.includes(".") || k === "__proto__") continue;
       clean[k] = stripMongoOperators(v);
     }
     return clean;
@@ -21,9 +23,9 @@ export function sanitizePlainText(input = "", maxLength = 2000) {
 }
 
 export function sanitizeRichHtml(input = "") {
-  return String(input || "")
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
-    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
-    .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, "")
-    .replace(/javascript:/gi, "");
+  return sanitizeHtml(String(input || ""), {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
+    allowedAttributes: { a: ["href", "title"], img: ["src", "alt", "width", "height"] },
+    allowProtocolRelative: false,
+  });
 }

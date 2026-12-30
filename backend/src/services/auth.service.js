@@ -17,6 +17,7 @@ import {
 import { recordAuditLog } from "../utils/audit.js";
 import { PERMISSION_CATALOG } from "../utils/constants.js";
 import { parsePagination } from "../utils/pagination.js";
+import { resolveUserPermissions } from "../middleware/auth.middleware.js";
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_FAILED_LOGINS = 5;
@@ -45,21 +46,7 @@ export function sanitizeUser(user, permissionKeys = []) {
 }
 
 async function resolvePermissionsArray(user) {
-  if (user.role === "super_admin") {
-    return PERMISSION_CATALOG.map((p) => p.key);
-  }
-  if(user.role!=="admin")return [];
-  if (user.roleId) {
-    const roleDoc = await Role.findById(user.roleId).lean();
-    if (roleDoc) return roleDoc.permissionKeys || [];
-    return [];
-  }
-  if (user.role === "admin") {
-    const roleDoc = await Role.findOne({ key: "store_manager" }).lean();
-    if (roleDoc) return roleDoc.permissionKeys || [];
-    return [];
-  }
-  return [];
+  return [...await resolveUserPermissions(user)];
 }
 
 function pruneAndAddRefreshToken(user, rawRefreshToken, familyId = null) {
@@ -144,7 +131,7 @@ export async function loginUser({ email, password, requireAdmin = false, req = n
     throw new AppError("Email or password is incorrect.", 401, "INVALID_CREDENTIALS");
   }
 
-  if (requireAdmin && !["admin", "super_admin"].includes(user.role)) {
+  if (requireAdmin && !["admin", "super_admin", "content_manager"].includes(user.role)) {
     throw new AppError("Admin access required", 403, "FORBIDDEN");
   }
 
@@ -153,7 +140,7 @@ export async function loginUser({ email, password, requireAdmin = false, req = n
   user.lastLoginAt = new Date();
   const session = await issueSessionForUser(user);
 
-  if (["admin", "super_admin"].includes(user.role)) {
+  if (["admin", "super_admin", "content_manager"].includes(user.role)) {
     await recordAuditLog({
       req,
       actorType: "admin",
@@ -343,7 +330,7 @@ export async function createAdminMember({ name, email, password, roleKey = "stor
     throw new AppError("Admin password must be at least 12 characters", 400, "VALIDATION_ERROR");
   }
 
-  const mappedBaseRole = roleDoc.key === "super_admin" ? "super_admin" : "admin";
+  const mappedBaseRole = ["super_admin", "content_manager"].includes(roleDoc.key) ? roleDoc.key : "admin";
   const admin = await User.create({
     name: name.trim(),
     email: normalizedEmail,

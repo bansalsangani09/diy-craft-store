@@ -4,11 +4,20 @@ import app from "./app.js";
 import connectDB from "./config/db.js";
 import { releaseExpiredReservations } from "./services/order.service.js";
 import { refreshPendingPayments, refreshPendingRefunds } from "./services/payment.service.js";
+import Role from "./models/Role.js";
+import Permission from "./models/Permission.js";
+import { DEFAULT_ROLES, PERMISSION_CATALOG } from "./utils/constants.js";
 
 const PORT = process.env.PORT || 5000;
 
 try {
   await connectDB();
+  const contentManager = DEFAULT_ROLES.find(({ key }) => key === "content_manager");
+  await Role.updateOne({ key: contentManager.key }, { $setOnInsert: contentManager }, { upsert: true });
+  await Permission.bulkWrite(PERMISSION_CATALOG.filter(({ module }) => ["career", "media", "enquiry"].includes(module))
+    .map((permission) => ({
+      updateOne: { filter: { key: permission.key }, update: { $setOnInsert: permission }, upsert: true },
+    })));
   app.listen(PORT, () => console.log(`API running on ${PORT}`));
 
   async function pollRefunds(){

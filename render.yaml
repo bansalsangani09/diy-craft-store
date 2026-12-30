@@ -8,6 +8,8 @@ services:
     healthCheckPath: /api/v1/healthz
     autoDeployTrigger: off
     envVars:
+      - key: NODE_VERSION
+        value: 22.22.3
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI

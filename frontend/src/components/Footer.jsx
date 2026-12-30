@@ -5,7 +5,7 @@ import Link from "next/link";
 import { fetchCategories } from "@/features/products/catalogApi";
 import { apiRequest } from "@/services/api";
 
-export default function Footer() {
+export default function Footer({ navigation }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -95,9 +95,32 @@ export default function Footer() {
                     Shopping Cart
                   </Link>
                 </li>
+                {navigation ? navigation.footerLinks.map(({ label, href }) => (
+                  <li key={href + label}><Link href={href}>{label}</Link></li>
+                )) : <>
                 <li>
                   <Link href="/about" className="text-linen/80 transition-colors hover:text-white">
                     About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog" className="text-linen/80 transition-colors hover:text-white">
+                    Blog & Insights
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/careers" className="text-linen/80 transition-colors hover:text-white">
+                    Careers
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/partners" className="text-linen/80 transition-colors hover:text-white">
+                    Clients & Partners
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/testimonials" className="text-linen/80 transition-colors hover:text-white">
+                    Testimonials
                   </Link>
                 </li>
                 <li>
@@ -110,6 +133,35 @@ export default function Footer() {
                     Contact Support
                   </Link>
                 </li>
+                <li>
+                  <Link href="/shipping" className="text-linen/80 transition-colors hover:text-white">
+                    Shipping Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/returns" className="text-linen/80 transition-colors hover:text-white">
+                    Returns & Refunds
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/cancellation" className="text-linen/80 transition-colors hover:text-white">
+                    Cancellation Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="text-linen/80 transition-colors hover:text-white">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="text-linen/80 transition-colors hover:text-white">
+                    Terms of Service
+                  </Link>
+                </li>
+                </>}
+                {navigation?.socialLinks.map(({ label, href }) => (
+                  <li key={href + label}><Link href={href}>{label}</Link></li>
+                ))}
               </ul>
             </div>
           </div>

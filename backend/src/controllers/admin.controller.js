@@ -162,7 +162,8 @@ export const listPages = asyncHandler(async (_req, res) => {
 });
 
 export const savePage = asyncHandler(async (req, res) => {
-  const data = await cmsService.savePage(req.params.id || null, req.body, req.user._id);
+  const data = await cmsService.savePage(req.params.id || null, req.body, req.user._id,
+    req.permissions.has("settings:update"));
   res.status(req.params.id ? 200 : 201).json({ success: true, data });
 });
 

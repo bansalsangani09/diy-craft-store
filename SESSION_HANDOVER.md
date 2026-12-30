@@ -1,4 +1,13 @@
-# Session handover - 18 December 2026
+# Session handover - 30 December 2026
+
+
+## Dynamic CMS release handover
+
+Local release candidate: Chromium at 390 px rendered all 10 public sections, the product detail, and all five policy routes without horizontal overflow; mobile menu navigation passed. Backend: 19/19 integration and 7/7 isolated CMS groups passed. Next.js 16.5.3 production build passed. Production dependency audits reported zero vulnerabilities.
+
+Before deployment, the live domain and installed PWA endpoints were reachable, but blog, careers, partners, testimonials, cancellation, and the extended CMS endpoints returned 404. These baseline results are not CMS acceptance.
+
+CMS setup, module map, role boundaries and external dependencies: [CMS checklist](./CMS_IMPLEMENTATION_CHECKLIST.md).
 
 ## Hunarloom rebrand - local, not deployed
 Target: https://hunarloom.cv. Follow [domain cutover](./README.md#domain-cutover). Prior production checks below refer to the previous release, not the new branding. No live DNS, database or environment settings changed.

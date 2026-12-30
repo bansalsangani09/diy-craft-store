@@ -14,6 +14,7 @@ import AdminInventoryTab from "@/features/admin/AdminInventoryTab";
 import AdminCouponsTab from "@/features/admin/AdminCouponsTab";
 import { Reviews, useAccess } from "@/features/admin/AdminWorkspace";
 import AdminContent from "@/features/admin/AdminContent";
+import AdminCmsSuite from "@/features/admin/AdminCmsSuite";
 import { Reports, Shipping, Refunds } from "@/features/admin/AdminOperations";
 
 const ADMIN_TABS = [
@@ -26,7 +27,8 @@ const ADMIN_TABS = [
   { id: "inventory", label: "Inventory" },
   { id: "coupons", label: "Coupons" },
   { id: "reviews", label: "Reviews" },
-  { id: "content", label: "Content" },
+  { id: "content", label: "Pages & Banners" },
+  { id: "cms", label: "CMS Hub" },
   { id: "shipping", label: "Shipping" },
   { id: "reports", label: "Reports" },
   { id: "settings", label: "Settings" },
@@ -36,7 +38,7 @@ function AdminDashboardShell() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const can = useAccess();
-  const permissions = {overview:"dashboard",products:"product",categories:"category",orders:"order",customers:"customer",inventory:"inventory",coupons:"coupon",reviews:"review",content:"content",shipping:"shipment",reports:"report",settings:"settings"};
+  const permissions = {overview:"dashboard",products:"product",categories:"category",orders:"order",customers:"customer",inventory:"inventory",coupons:"coupon",reviews:"review",content:"content",cms:"content",shipping:"shipment",reports:"report",settings:"settings"};
   const tabs = ADMIN_TABS.filter(t=>can((permissions[t.id]||t.id)+":view"));
   const [requested, setRequested] = useState(()=>typeof window==="undefined" ? "" : new URLSearchParams(window.location.search).get("tab"));
   const activeTab = tabs.find(t=>t.id===requested)?.id || tabs[0]?.id;
@@ -131,6 +133,7 @@ function AdminDashboardShell() {
         {!activeTab && <p>No admin permissions assigned.</p>}
         {activeTab === "reviews" && <Reviews />}
         {activeTab === "content" && <AdminContent key="content" />}
+        {activeTab === "cms" && <AdminCmsSuite />}
         {activeTab === "settings" && <AdminContent key="settings" settings />}
         {activeTab === "shipping" && <Shipping />}
         {activeTab === "reports" && <Reports />}
@@ -142,7 +145,7 @@ function AdminDashboardShell() {
 
 export default function AdminPage() {
   return (
-    <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
+    <ProtectedRoute allowedRoles={["admin", "super_admin", "content_manager"]}>
       <AdminDashboardShell />
     </ProtectedRoute>
   );

@@ -32,6 +32,64 @@ export async function fetchFaqs() {
   }
 }
 
+export async function fetchCmsGroup(group) {
+  try {
+    const result = await safeGet(`/cms/settings/${encodeURIComponent(group)}`);
+    return result.data ? brandedCopy(result.data) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchBlogs(params = {}) {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "" && v !== "all") qs.set(k, String(v));
+  });
+  try {
+    const result = await safeGet(`/cms/blogs${qs.toString() ? `?${qs.toString()}` : ""}`);
+    return result.data || { items: [], categories: [], pagination: { page: 1, total: 0, totalPages: 1 } };
+  } catch {
+    return { items: [], categories: [], pagination: { page: 1, total: 0, totalPages: 1 } };
+  }
+}
+
+export async function fetchBlogBySlug(slug) {
+  try {
+    const result = await safeGet(`/cms/blogs/${encodeURIComponent(slug)}`);
+    return result.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchJobs() {
+  try {
+    const result = await safeGet("/cms/jobs");
+    return Array.isArray(result.data) ? result.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPartners() {
+  try {
+    const result = await safeGet("/cms/partners");
+    return Array.isArray(result.data) ? result.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchTestimonials(featured = false) {
+  try {
+    const result = await safeGet(`/cms/testimonials${featured ? "?featured=true" : ""}`);
+    return Array.isArray(result.data) ? result.data : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchCategories() {
   try {
     const result = await safeGet("/categories");

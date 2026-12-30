@@ -6,7 +6,7 @@ import { apiRequest } from "@/services/api";
 const AuthContext = createContext(null);
 
 export function getDefaultRouteForRole(role) {
-  if (role === "admin" || role === "super_admin") {
+  if (role === "admin" || role === "super_admin" || role === "content_manager") {
     return "/admin";
   }
   return "/account";
@@ -15,6 +15,7 @@ export function getDefaultRouteForRole(role) {
 export function formatRoleLabel(role) {
   if (role === "super_admin") return "Admin";
   if (role === "admin") return "Admin";
+  if (role === "content_manager") return "Content Manager";
   return "Customer";
 }
 

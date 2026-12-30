@@ -5,10 +5,10 @@ import { Panel,useResource,useAccess,send } from "./AdminWorkspace";
 
 const templates={
   banners:{title:"",imageDesktop:{url:"",alt:""},imageMobile:{url:"",alt:""},heading:"",subheading:"",ctaLabel:"",ctaLink:"/shop",startsAt:null,endsAt:null,sortOrder:0,isActive:false},
-  pages:{title:"",slug:"",body:"",status:"draft",seo:{title:"",description:""}},
+  pages:{title:"",slug:"",body:"",status:"draft",approvalStatus:"draft",seo:{title:"",description:""}},
   faqs:{question:"",answer:"",group:"ordering",sortOrder:0,isActive:true}
 };
-const choices={status:["draft","published"],group:["ordering","shipping","kits","payments","returns"]};
+const choices={status:["draft","published"],approvalStatus:["draft","pending_approval","approved"],group:["ordering","shipping","kits","payments","returns"]};
 const label=k=>k.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase());
 const zone={id:"",name:"",states:[],pincodePrefixes:[],baseFee:0,freeShippingThreshold:0,minDays:1,maxDays:5,isServiceable:true};
 function Fields({value,onChange}){
@@ -41,8 +41,14 @@ function Fields({value,onChange}){
 }
 function Editor({initial,save,cancel,busy}){
   const [draft,set]=useState(initial);
+  const [preview,setPreview]=useState(false);
   return <form className="space-y-3" onSubmit={e=>{e.preventDefault();save(draft)}}>
     <fieldset disabled={busy}><Fields value={draft} onChange={set}/></fieldset>
+    {preview&&<section aria-label="Content preview" className="whitespace-pre-line rounded-xl border p-4">
+      <strong>{draft.heading||draft.title||draft.question}</strong>
+      <p>{draft.body ? new DOMParser().parseFromString(draft.body,"text/html").body.textContent : draft.answer||draft.subheading}</p>
+    </section>}
+    {cancel&&<button type="button" aria-pressed={preview} onClick={()=>setPreview(!preview)}>Preview</button>}{" "}
     <button disabled={busy}>Save</button> {cancel&&<button type="button" onClick={cancel}>Cancel</button>}
   </form>
 }
@@ -69,7 +75,10 @@ function Configuration({kind}){
   const can=useAccess(), path="/admin/settings/"+kind;
   const {result,notice,run,saving}=useResource(path);
   const [saved,setSaved]=useState(false);
-  const values=kind==='homepage'?{announcement:result?.data.values.announcement || {text:'',isActive:false}}:Object.fromEntries(Object.entries(result?.data.values||{}).filter(([k])=>!/secret|password|masked|token/i.test(k)));
+  const values=kind==='homepage'?{
+    announcement:result?.data.values.announcement || {text:'',isActive:false},
+    companyIntro:{heading:'',body:'',mission:'',vision:'',...result?.data.values.companyIntro},
+  }:Object.fromEntries(Object.entries(result?.data.values||{}).filter(([k])=>!/secret|password|masked|token/i.test(k)));
   return <div className="space-y-3"><p>Amounts in paise · Dates in UTC</p>{notice}{saved&&<p role="status">Configuration saved</p>}
     {result&&<fieldset disabled={!can("settings:update")}><Editor key={result.data.version} initial={brandedCopy(values)} busy={saving} save={async draft=>{
       setSaved(false);

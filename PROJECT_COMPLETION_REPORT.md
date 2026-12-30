@@ -1,5 +1,14 @@
 # Hunarloom | Basic MVP completion report - 30 December 2026
 
+
+## Dynamic CMS release verification
+
+Local release candidate: Chromium at 390 px rendered all 10 public sections, the product detail, and all five policy routes without horizontal overflow; mobile menu navigation passed. Backend: 19/19 integration and 7/7 isolated CMS groups passed. Next.js 16.5.3 production build passed. Production dependency audits reported zero vulnerabilities.
+
+Before deployment, the live domain and installed PWA endpoints were reachable, but blog, careers, partners, testimonials, cancellation, and the extended CMS endpoints returned 404. These baseline results are not CMS acceptance.
+
+CMS setup, module map, role boundaries and external dependencies: [CMS checklist](./CMS_IMPLEMENTATION_CHECKLIST.md).
+
 ## Hunarloom storefront polish & launch readiness update (30 Dec 2026)
 **Status:** Basic MVP feature-complete locally (~95% code-complete, **not 100% production-ready** until external credentials/verifications listed below are confirmed). Existing MongoDB Atlas data, PWA architecture, Zoho Mail DNS, and Vercel/Render project structure were preserved untouched.
 
@@ -22,6 +31,17 @@
 - **Backend integration tests (`npm test` in `backend/`)**: **19/19 integration groups passed** (exit code 0, 44s). Covered health/CORS, auth/lockout/RBAC, settings masking, shipping zones, categories/products/inventory, coupons, customer block/unblock, profile/addresses/wishlist, cart/gift/quote, atomic reservation & concurrent oversell lock, Razorpay HMAC signature verify & webhook replay idempotency, invoice privacy & PDF downloads, shipments/tracking/lifecycle, verified reviews moderation, dashboard & reconciliation, cancellation/refunds, sales CSV parity, and password change session revocation.
 - **Frontend production build (`npm run build` in `frontend/`)**: **Passed** on Next.js 15.5.29 (exit code 0, 14/14 static pages compiled cleanly, zero errors).
 - **Live browser inspection (`https://brisketbox.cv/` & `https://www.hunarloom.cv/`)**: **Not run** in this session because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host.
+
+### Deployment & live verification evidence (30 Dec 2026)
+- **Git commit pushed to `origin/main`:** `099afb9` (`eec26c7..099afb9`, 50 files changed, 798 insertions, 157 deletions; zero `.env` or secret files committed).
+- **Live HTTP verification:**
+  - `https://hunarloom.cv` -> `308 Permanent Redirect` (apex redirect to `www`).
+  - `https://www.hunarloom.cv` -> `200 OK` (`167,311` bytes).
+  - `https://www.hunarloom.cv/manifest.webmanifest` -> `200 OK` (`601` bytes).
+  - `https://www.hunarloom.cv/sw.js` -> `200 OK` (`2,279` bytes).
+  - `https://diy-craft-store.vercel.app` -> `200 OK` (`167,311` bytes).
+  - `https://diy-craft-store.onrender.com/api/v1/healthz` -> `200 OK`.
+- **Render backend note:** `render.yaml` has `autoDeployTrigger: off`; trigger a manual deploy on Render for `099afb9` if you want the updated CORS default (`hunarloom.cv`/`www.hunarloom.cv`) and `RAZORPAY_LIVE_MODE` gate live immediately. Existing MongoDB Atlas data and Zoho Mail DNS records were untouched.
 
 ### Remaining external dependencies / before live launch
 - Enable/configure **Razorpay live keys** + webhook secret + `RAZORPAY_LIVE_MODE=true` only after business approval and live KYC.

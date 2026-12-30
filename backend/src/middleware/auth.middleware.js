@@ -3,22 +3,27 @@ import Role from "../models/Role.js";
 import AppError from "../utils/AppError.js";
 import { parseCookies, verifyAccessToken } from "../utils/auth.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { PERMISSION_CATALOG } from "../utils/constants.js";
+import { DEFAULT_ROLES, PERMISSION_CATALOG } from "../utils/constants.js";
 import { recordAuditLog } from "../utils/audit.js";
 
 const ALL_PERMISSION_KEYS = PERMISSION_CATALOG.map((p) => p.key);
 
-async function resolveUserPermissions(user) {
+export async function resolveUserPermissions(user) {
   if (user.role === "super_admin") {
     return new Set(ALL_PERMISSION_KEYS);
   }
-  if (user.role!=="admin") return new Set();
+  if (user.role !== "admin" && user.role !== "content_manager") return new Set();
   if (user.roleId) {
     const roleDoc = await Role.findById(user.roleId).lean();
     if (roleDoc) {
       return new Set(roleDoc.permissionKeys || []);
     }
     return new Set();
+  }
+  if (user.role === "content_manager") {
+    const cmRole = await Role.findOne({ key: "content_manager" }).lean();
+    if (cmRole) return new Set(cmRole.permissionKeys || []);
+    return new Set(DEFAULT_ROLES.find((role) => role.key === "content_manager").permissionKeys);
   }
   if (user.role === "admin") {
     const storeManager = await Role.findOne({ key: "store_manager" }).lean();

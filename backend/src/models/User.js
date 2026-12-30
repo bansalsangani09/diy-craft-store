@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 8, select: false },
     role: {
       type: String,
-      enum: ["customer", "admin", "super_admin"],
+      enum: ["customer", "content_manager", "admin", "super_admin"],
       default: "customer",
     },
     roleId: { type: mongoose.Schema.Types.ObjectId, ref: "Role", default: null },

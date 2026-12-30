@@ -6,6 +6,8 @@ import Setting from "../models/Setting.js";
 import Product from "../models/Product.js";
 import Category from "../models/Category.js";
 import Review from "../models/Review.js";
+import BlogPost from "../models/BlogPost.js";
+import Testimonial from "../models/Testimonial.js";
 import ContactMessage from "../models/ContactMessage.js";
 import NewsletterSubscriber from "../models/NewsletterSubscriber.js";
 import AppError from "../utils/AppError.js";
@@ -13,7 +15,7 @@ import { sanitizePlainText, sanitizeRichHtml } from "../utils/sanitize.js";
 
 export async function getHomeContent() {
   const now = new Date();
-  const [banners, homepageSetting, store, categories, featured, bestsellers, newArrivals, reviews] =
+  const [banners, homepageSetting, store, categories, featured, bestsellers, newArrivals, reviews, latestBlogs, testimonials] =
     await Promise.all([
       Banner.find({
         isActive: true,
@@ -36,11 +38,21 @@ export async function getHomeContent() {
         .limit(3)
         .populate("product", "name slug")
         .lean(),
+      BlogPost.find({ status: "published" })
+        .sort({ isFeatured: -1, sortOrder: 1, publishedAt: -1 })
+        .limit(3)
+        .select("-content")
+        .lean(),
+      Testimonial.find({ status: "approved", isFeatured: true })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .limit(3)
+        .lean(),
     ]);
 
   return {
     store: {displayName:store?.values.displayName, supportEmail:store?.values.supportEmail, supportPhone:store?.values.supportPhone, workingHours:store?.values.workingHours},
     announcement: homepageSetting?.values?.announcement || null,
+    companyIntro: homepageSetting?.values?.companyIntro || null,
     banners,
     sections: homepageSetting?.values?.sections || [],
     categories,
@@ -48,13 +60,15 @@ export async function getHomeContent() {
     bestsellers,
     newArrivals,
     reviews,
+    latestBlogs,
+    testimonials: testimonials.map((row) => ({ ...row, avatarUrl: row.isAuthorized ? row.avatarUrl : "" })),
   };
 }
 
 export async function getPublishedPage(slug) {
   const page = await Page.findOne({ slug: String(slug).toLowerCase(), status: "published" }).lean();
   if (!page) throw new AppError("Page not found", 404, "NOT_FOUND");
-  return page;
+  return { ...page, body: sanitizeRichHtml(page.body), revisions: undefined, authorId: undefined, approvedBy: undefined };
 }
 
 export async function listPublicFaqs(group = null) {
@@ -146,18 +160,35 @@ export async function listAllPages() {
   return Page.find().sort({ updatedAt: -1 });
 }
 
-export async function savePage(id, data, adminId) {
+export async function savePage(id, data, adminId, canApprove = false) {
   const cleanBody = sanitizeRichHtml(data.body || "");
+  const { approvalStatus, approvedBy, approvedAt, lastReviewedAt, revisions, ...content } = data;
   if (id) {
     const page = await Page.findById(id);
     if (!page) throw new AppError("Page not found", 404, "NOT_FOUND");
     page.revisions.push({ body: page.body, at: new Date(), adminId });
     page.revisions = page.revisions.slice(-10);
-    Object.assign(page, { ...data, body: cleanBody, authorId: adminId });
+    const nextApproval = canApprove && approvalStatus
+      ? approvalStatus
+      : page.body !== cleanBody || page.title !== content.title ? "pending_approval" : page.approvalStatus;
+    if (nextApproval !== page.approvalStatus || (canApprove && nextApproval === "approved" && page.body !== cleanBody)) {
+      page.approvalStatus = nextApproval;
+      page.approvedBy = nextApproval === "approved" ? adminId : null;
+      page.approvedAt = nextApproval === "approved" ? new Date() : null;
+      page.lastReviewedAt = canApprove ? new Date() : null;
+    }
+    Object.assign(page, { ...content, body: cleanBody, authorId: adminId });
     await page.save();
     return page;
   }
-  return Page.create({ ...data, body: cleanBody, authorId: adminId });
+  const approved = canApprove && approvalStatus === "approved";
+  return Page.create({
+    ...content, body: cleanBody, authorId: adminId,
+    approvalStatus: canApprove ? approvalStatus : "draft",
+    approvedBy: approved ? adminId : null,
+    approvedAt: approved ? new Date() : null,
+    lastReviewedAt: approved ? new Date() : null,
+  });
 }
 
 export async function deletePage(id) {

@@ -12,6 +12,7 @@ import wishlistRoutes from "./routes/wishlist.routes.js";
 import addressRoutes from "./routes/address.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import adminCmsRoutes from "./routes/adminCms.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import checkoutRoutes from "./routes/checkout.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
@@ -78,7 +79,7 @@ app.use(
 
 app.use(
   express.json({
-    limit: "1mb",
+    limit: "4mb",
     verify: (req, _res, buf) => {
       if (req.originalUrl.includes("/payments/razorpay/webhook")) {
         req.rawBody = buf;
@@ -100,6 +101,7 @@ function mountApi(prefix) {
   app.use(`${prefix}/addresses`, addressRoutes);
   app.use(`${prefix}/reviews`, reviewRoutes);
   app.use(`${prefix}/admin`, adminRoutes);
+  app.use(`${prefix}/admin`, adminCmsRoutes);
   app.use(`${prefix}/orders`, orderRoutes);
   app.use(`${prefix}/checkout`, checkoutRoutes);
   app.use(`${prefix}/payments`, paymentRoutes);
