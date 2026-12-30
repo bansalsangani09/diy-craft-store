@@ -95,23 +95,13 @@ function CareersTab() {
   const appsRes = useResource("/admin/applications");
   const [editJob, setEditJob] = useState(null);
 
-  async function downloadResume(appId, fileName) {
-    const res = await fetch(`/api/admin/media/${appId}/download`, { credentials: "include" });
-    if (!res.ok) return alert("Could not download resume.");
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName || "resume.pdf";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
         <button aria-pressed={sub === "jobs"} onClick={() => setSub("jobs")}>Job Openings</button>
-        <button aria-pressed={sub === "apps"} onClick={() => setSub("apps")}>Applications ({appsRes.result?.data?.length || 0})</button>
+        <button aria-pressed={sub === "apps"} onClick={() => { appsRes.reload(); setSub("apps"); }}>
+          Applications{appsRes.result ? ` (${appsRes.result.data.length})` : ""}
+        </button>
       </div>
       {sub === "jobs" ? (
         editJob ? (
@@ -172,9 +162,10 @@ function CareersTab() {
               {a.coverLetter && <p className="text-xs text-charcoal">{a.coverLetter}</p>}
               <div className="flex flex-wrap items-center gap-2">
                 {a.resumeMedia && (
-                  <button type="button" onClick={() => downloadResume(a.resumeMedia, a.resumeFileName)}>
+                  <a className="rounded-xl bg-oat px-3 py-2"
+                    href={`/api/admin/media/${a.resumeMedia}/download`} download={a.resumeFileName || "resume.pdf"}>
                     Download Resume ({a.resumeFileName || "file"})
-                  </button>
+                  </a>
                 )}
                 {can("career:manage") && (
                   <select aria-label="Application status"
