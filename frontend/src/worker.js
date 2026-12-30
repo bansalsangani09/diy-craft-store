@@ -1,4 +1,4 @@
-const prefix = "craft-create-";
+const prefix = "hunarloom-";
 const version = prefix + "__BUILD__";
 const shell = [
   "/offline.html", "/offline.js", "/manifest.webmanifest", "/apple-touch-icon.png",
@@ -15,7 +15,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(prefix) && key !== version)
+    await Promise.all(keys.filter(key => (key.startsWith(prefix) || key.startsWith("craft-create-")) && key !== version)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());

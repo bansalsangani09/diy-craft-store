@@ -70,7 +70,7 @@ router.post(
   "/newsletter/subscribe",
   asyncHandler(async (req, res) => {
     const data = await cmsService.subscribeNewsletter(req.body.email);
-    res.json({ success: true, message: "Subscribed to Craft & Create studio updates.", data });
+    res.json({ success: true, message: "Subscribed to Hunarloom studio updates.", data });
   })
 );
 

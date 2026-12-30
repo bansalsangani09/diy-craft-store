@@ -1,5 +1,10 @@
 # Session handover - 18 December 2026
 
+## Hunarloom rebrand - local, not deployed
+Target: https://hunarloom.cv. Follow [domain cutover](./README.md#domain-cutover). Prior production checks below refer to the previous release, not the new branding. No live DNS, database or environment settings changed.
+
+Production build and 19 isolated integration groups passed. Desktop Chromium: customer and admin sign-in, admin dashboard, checkout, Hunarloom Razorpay Test Mode payment and Paid confirmation passed using a disposable local database. Do not replay the test order. A fresh browser profile verified the manifest, icons and Install App offer; offline reading and recovery passed. Physical devices and the intended domain are not verified.
+
 Use [BASIC_MVP_CHECKLIST.md](./BASIC_MVP_CHECKLIST.md) as the current scope. **100% verified (20/20)**, deployed in Razorpay Test Mode. [Completion evidence](./PROJECT_COMPLETION_REPORT.md) and [local/deployment steps](./SANDBOX_RELEASE.md) supersede earlier release assumptions.
 
 - Existing Next/Tailwind and Express/Mongoose project continued in place. Keep tracked and untracked work together. Do not commit environment secrets. Local gateway keys were used in test mode only.

@@ -1,4 +1,5 @@
 "use client";
+import { brandedCopy } from "@/services/branding";
 import { useState } from "react";
 import { Panel,useResource,useAccess,send } from "./AdminWorkspace";
 
@@ -51,7 +52,7 @@ function ContentList({kind}){
   const {result,notice,run,saving}=useResource(path);
   const [edit,setEdit]=useState(null),[search,setSearch]=useState("");
   const model=templates[kind];
-  const rows=(result?.data||[]).filter(x=>(x.title||x.question).toLowerCase().includes(search.toLowerCase()));
+  const rows=brandedCopy(result?.data||[]).filter(x=>(x.title||x.question).toLowerCase().includes(search.toLowerCase()));
   return <div className="space-y-4">{notice}
     {edit?<Editor busy={saving} initial={Object.fromEntries(Object.keys(model).map(k=>[k,edit[k]??model[k]]))} cancel={()=>setEdit(null)}
       save={async draft=>{if(await run(()=>send(edit._id?path+"/"+edit._id:path,draft,edit._id?"PATCH":"POST")))setEdit(null)}}/>:
@@ -70,7 +71,7 @@ function Configuration({kind}){
   const [saved,setSaved]=useState(false);
   const values=kind==='homepage'?{announcement:result?.data.values.announcement || {text:'',isActive:false}}:Object.fromEntries(Object.entries(result?.data.values||{}).filter(([k])=>!/secret|password|masked|token/i.test(k)));
   return <div className="space-y-3"><p>Amounts in paise · Dates in UTC</p>{notice}{saved&&<p role="status">Configuration saved</p>}
-    {result&&<fieldset disabled={!can("settings:update")}><Editor key={result.data.version} initial={values} busy={saving} save={async draft=>{
+    {result&&<fieldset disabled={!can("settings:update")}><Editor key={result.data.version} initial={brandedCopy(values)} busy={saving} save={async draft=>{
       setSaved(false);
       if(await run(()=>send(path,draft,"PATCH")))setSaved(true);
     }}/></fieldset>}

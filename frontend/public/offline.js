@@ -12,6 +12,6 @@ for (const slug of ["about", "shipping", "returns", "faq", "privacy", "terms"]) 
   link.textContent = slug === "faq" ? "FAQ" : slug[0].toUpperCase() + slug.slice(1);
   document.querySelector("nav").append(link);
   if (location.pathname === link.pathname) {
-    document.querySelector("article").textContent = "Saved copy · " + link.textContent + "\n\n" + saved;
+    document.querySelector("article").textContent = "Saved copy · " + link.textContent + "\n\n" + saved.replace(/Craft (?:&(?:amp;)?|and) Create/gi, "Hunarloom");
   }
 }

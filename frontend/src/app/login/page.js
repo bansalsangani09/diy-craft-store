@@ -110,7 +110,7 @@ function LoginForm() {
         </form>
 
         <p className="mt-6 text-center text-xs text-charcoal">
-          New to Craft &amp; Create?{" "}
+          New to Hunarloom?{" "}
           <Link href="/register" className="font-semibold text-clay underline underline-offset-4">
             Create an account
           </Link>

@@ -7,13 +7,14 @@ const address = a => [a.fullName,a.streetLine1,a.streetLine2,a.city,a.state,a.po
 export function downloadInvoice(order,res) {
   const {invoice,pricing:p,items}=order;
   if (!invoice?.number || !invoice.issuedAt) throw new AppError("Invoice not issued",404);
-  const name="Craft & Create (fictional demo seller)";
+  const name="Hunarloom (fictional demo seller)";
   const location="Sample address, India";
-  const pdf=new PDFDocument({size:"A4",margin:48,info:{Title:invoice.number}});
+  const pdf=new PDFDocument({size:"A4",margin:48,info:{Title:"Hunarloom - "+invoice.number,Author:"Hunarloom"}});
   res.set("Cache-Control","private, no-store");
   res.attachment("invoice-"+order.orderNumber+".pdf");
   pdf.pipe(res);
-  pdf.fontSize(22).text("DEMO RECEIPT - NOT A TAX INVOICE").moveDown(.5);
+  pdf.fillColor("#B85D3B").font("Helvetica-Bold").fontSize(24).text("Hunarloom").moveDown(.25);
+  pdf.fillColor("#1F1B18").font("Helvetica").fontSize(22).text("DEMO RECEIPT - NOT A TAX INVOICE").moveDown(.5);
   pdf.fontSize(11).text(invoice.number+"   |   "+new Date(invoice.issuedAt).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"}))
     .text("Order: "+order.orderNumber).moveDown()
     .text(name).text(location).moveDown()

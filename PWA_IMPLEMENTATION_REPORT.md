@@ -1,6 +1,14 @@
-# Craft & Create | PWA implementation — 18 December 2026
+# Hunarloom | PWA implementation — 18 December 2026
+
+## Hunarloom rebrand - local, not deployed
+Target: https://hunarloom.cv. Follow [domain cutover](./README.md#domain-cutover). Prior production checks below refer to the previous release, not the new branding. No live DNS, database or environment settings changed.
+
+Production build and 19 isolated integration groups passed. Desktop Chromium: customer and admin sign-in, admin dashboard, checkout, Hunarloom Razorpay Test Mode payment and Paid confirmation passed using a disposable local database. Do not replay the test order. A fresh browser profile verified the manifest, icons and Install App offer; offline reading and recovery passed. Physical devices and the intended domain are not verified.
 
 **Implementation: 100% of planned code changes. Deployed to [production](https://diy-craft-store.vercel.app/) on 18 December 2026.** Physical-device verification is outstanding.
+
+## Hunarloom transition
+The release evidence below predates the local rebrand. The manifest keeps the same ID and scope on the existing origin. Install separately at https://hunarloom.cv after domain cutover.
 
 ## Install
 First visit online over HTTPS (localhost for development). Registration runs in production builds only.
@@ -16,7 +24,7 @@ After first activation, disconnecting shows a status strip. Failed document navi
 
 Each build emits a new worker identifier. It precaches only fallback resources, icons and manifest. Runtime caching is limited to same-origin Next static scripts, styles, fonts and named public illustrations/photos. No API, RSC, cross-origin, authenticated-header, range, mutation or commerce HTML responses enter the worker cache. Public reading text is separate from Cache Storage; no raw CMS responses are stored. Existing guest cart storage is unchanged. Server quote, order creation, stock checks, Razorpay signature verification and refunds remain authoritative. Offline mutations and gateway launch are guarded.
 
-An update waits for all old clients to close; there is no forced activation or reload. The notice is suppressed on cart, checkout, account and admin routes. Close store tabs and installed windows when finished, then reopen. Activation deletes only older craft-create- caches.
+An update waits for all old clients to close; there is no forced activation or reload. The notice is suppressed on cart, checkout, account and admin routes. Close store tabs and installed windows when finished, then reopen. Activation deletes only older Hunarloom and legacy store caches.
 
 ## Files
 Created under frontend:

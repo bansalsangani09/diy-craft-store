@@ -35,7 +35,7 @@ export default function Confirmation(){
             Order Confirmed
           </span>
           <h1 className="mt-3 font-serif text-3xl font-semibold text-espresso">
-            Thank you for your order, {confirmedOrder.shippingAddress?.fullName}!
+            Thank you for ordering from Hunarloom, {confirmedOrder.shippingAddress?.fullName}!
           </h1>
           <p className="mt-2 text-sm text-charcoal">
             Order <span className="font-semibold text-espresso">{confirmedOrder.orderNumber}</span>{" "}

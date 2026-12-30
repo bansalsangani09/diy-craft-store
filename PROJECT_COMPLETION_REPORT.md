@@ -1,4 +1,43 @@
-# Craft & Create | Basic MVP completion report - 18 December 2026
+# Hunarloom | Basic MVP completion report - 30 December 2026
+
+## Hunarloom storefront polish & launch readiness update (30 Dec 2026)
+**Status:** Basic MVP feature-complete locally (~95% code-complete, **not 100% production-ready** until external credentials/verifications listed below are confirmed). Existing MongoDB Atlas data, PWA architecture, Zoho Mail DNS, and Vercel/Render project structure were preserved untouched.
+
+### Completed in this pass
+- **Backend CORS & Configurable Live Payments** (`backend/src/app.js`, `backend/src/services/payment.service.js`, `backend/.env.example`):
+  - Added `https://hunarloom.cv` and `https://www.hunarloom.cv` to default allowed CORS origins (alongside `CORS_ALLOWED_ORIGINS` env var).
+  - Kept Razorpay in Test Mode (`rzp_test_`) by default; added explicit `RAZORPAY_LIVE_MODE=true` opt-in gate for `rzp_live_` activation so live payments stay safely disabled until authorized live credentials are configured.
+  - Updated `frontend/src/app/checkout/payment.js` to accept `rzp_live_` only when backend returns a non-stub live order, showing `"Hunarloom"` for live vs `"Hunarloom · Test"` for test mode.
+- **INR Money Helper** (`frontend/src/lib/money.js`): Centralized `formatINR`, `getDiscountPercent`, and `getAvailableStock`.
+- **Storefront UI Polish** (original Hunarloom craft design):
+  - **Interactive Featured Hero** (`HeroSection.jsx`): Live carousel cycling through up to 4 real featured kits with prev/next controls, selector bars, INR pricing, discount badge, and direct kit links.
+  - **Discovery Strip** (`ShopDiscoverySection.jsx`): Shop by Hobby, Difficulty Level (`beginner`/`intermediate`/`advanced`), Budget (`Under ₹999`, `₹1,000 – ₹1,999`, `₹2,000 – ₹3,499`), and Gift Bundles.
+  - **Enhanced Product Cards** (`ProductCard.jsx`): Added `% OFF` discount badge + strikethrough MRP, live stock status (`In Stock`, `Only X left`, `Out of Stock`), honest rating display (hidden when `reviewCount === 0`), and **Quick Add** to cart for single-variant kits.
+  - **Catalog Filters** (`ShopCatalog.jsx`): Added `minPrice`, `maxPrice`, `type` (`bundle`), and `advanced` skill level support plus Budget and Gift Bundles filter pills.
+  - **Homepage FAQs & Genuine Benefits** (`HomeFaqSection.jsx` + `fetchFaqs()` in `catalogApi.js`): Connected to live `/cms/faqs` with honest store benefits; removed unverified `"loved by thousands"` claim in `BestSellersAndNewArrivalsSection.jsx`.
+  - **Footer Support Links** (`Footer.jsx`): Added About Us, FAQs, and Contact Support links.
+- **PWA Manifest Polish** (`frontend/public/manifest.webmanifest`): Added `description`, `orientation: "portrait-primary"`, and `categories: ["shopping", "lifestyle"]`. Existing security-safe `worker.js` preserved (excludes `/api`, `Authorization`, `RSC`, and `private`/`no-store`).
+
+### Verification evidence (30 Dec 2026)
+- **Backend integration tests (`npm test` in `backend/`)**: **19/19 integration groups passed** (exit code 0, 44s). Covered health/CORS, auth/lockout/RBAC, settings masking, shipping zones, categories/products/inventory, coupons, customer block/unblock, profile/addresses/wishlist, cart/gift/quote, atomic reservation & concurrent oversell lock, Razorpay HMAC signature verify & webhook replay idempotency, invoice privacy & PDF downloads, shipments/tracking/lifecycle, verified reviews moderation, dashboard & reconciliation, cancellation/refunds, sales CSV parity, and password change session revocation.
+- **Frontend production build (`npm run build` in `frontend/`)**: **Passed** on Next.js 15.5.29 (exit code 0, 14/14 static pages compiled cleanly, zero errors).
+- **Live browser inspection (`https://brisketbox.cv/` & `https://www.hunarloom.cv/`)**: **Not run** in this session because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host.
+
+### Remaining external dependencies / before live launch
+- Enable/configure **Razorpay live keys** + webhook secret + `RAZORPAY_LIVE_MODE=true` only after business approval and live KYC.
+- Confirm **Zoho Mail** business mailboxes (`support@hunarloom.cv`, etc.) in Admin → Settings → Store. (SMTP remains optional; email verification is not mandatory.)
+- Verify live DNS/HTTPS custom domain (`https://www.hunarloom.cv/`), Vercel `BACKEND_ORIGIN`/`SITE_URL`, and Render `CORS_ALLOWED_ORIGINS` without modifying Zoho MX/TXT email records.
+- Optional: Run a live Chrome/mobile device check for visual polish, PWA install prompt, and end-to-end checkout after deploying these changes.
+- Verify COD availability decision before enabling Cash on Delivery (currently prepaid Razorpay only; not enabled without business rule approval).
+
+---
+
+## Previous report (18 December 2026)
+
+## Hunarloom rebrand - local, not deployed
+Target: https://hunarloom.cv. Follow [domain cutover](./README.md#domain-cutover). Prior production checks below refer to the previous release, not the new branding. No live DNS, database or environment settings changed.
+
+Production build and 19 isolated integration groups passed. Desktop Chromium: customer and admin sign-in, admin dashboard, checkout, Hunarloom Razorpay Test Mode payment and Paid confirmation passed using a disposable local database. Do not replay the test order. A fresh browser profile verified the manifest, icons and Install App offer; offline reading and recovery passed. Physical devices and the intended domain are not verified.
 
 **100% verified (20/20 acceptance groups)** per [Basic MVP checklist](./BASIC_MVP_CHECKLIST.md). Deployed in Razorpay Test Mode. Hosted checks created test records, not real-money charges.
 

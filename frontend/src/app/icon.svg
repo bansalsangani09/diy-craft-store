@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="16" fill="#B85D3B"/>
-  <path
-    d="M16 7c2.5 3 4 5.5 4 8a4 4 0 1 1-8 0c0-2.5 1.5-5 4-8Z"
-    stroke="#FAF7F2"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <path d="M11 23h10" stroke="#FAF7F2" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>Hunarloom</title>
+  <rect width="100" height="100" rx="24" fill="#B85D3B"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#FAF7F2" stroke-width="10" d="M32 24v52M68 24v52"/>
+    <path stroke="#B85D3B" stroke-width="16" d="M20 55C40 55 43 38 54 42"/>
+    <path stroke="#FFD095" stroke-width="9" d="M20 55C43 55 44 33 63 46S78 56 82 55"/>
+    <path stroke="#B85D3B" stroke-width="16" d="M68 37v23"/>
+    <path stroke="#FAF7F2" stroke-width="10" d="M68 24v52"/>
+    <path stroke="#FAF7F2" stroke-width="5" d="M43 62q8-9 15-5"/>
+  </g>
 </svg>

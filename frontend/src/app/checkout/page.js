@@ -228,7 +228,7 @@ function CheckoutFlow() {
           Step {step} of 3
         </p>
         <h1 tabIndex={-1} className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-          Checkout
+          Hunarloom Checkout
         </h1>
       </div>
 

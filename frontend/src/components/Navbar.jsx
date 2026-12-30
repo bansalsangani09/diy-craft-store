@@ -63,26 +63,10 @@ export default function Navbar() {
           href="/"
           className="group flex shrink-0 items-center gap-2.5 text-espresso focus:outline-none"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-clay text-linen transition-transform duration-200 group-hover:scale-105">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 3c2.5 3 4 5.5 4 8a4 4 0 1 1-8 0c0-2.5 1.5-5 4-8Z"
-              />
-              <path strokeLinecap="round" d="M7 20h10" />
-            </svg>
-          </span>
+          <img src="/icon-192.png" width="38" height="38" alt="" className="transition-transform group-hover:scale-105" />
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-xl font-semibold tracking-tight">
-              Craft &amp; Create
+            <span className="font-serif text-2xl font-semibold tracking-tight">
+              Hunarloom
             </span>
             <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-charcoal">
               Adult Craft Studio

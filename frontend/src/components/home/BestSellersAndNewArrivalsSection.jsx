@@ -20,7 +20,7 @@ export default async function BestSellersAndNewArrivalsSection() {
               Best Sellers
             </h2>
             <p className="mt-2 max-w-xl text-sm text-charcoal sm:text-base">
-              Our most-gifted and highest-rated DIY kits, loved by thousands of home makers.
+              Our most popular DIY kits across pottery, tufting, macramé, candle-making, and painting.
             </p>
           </div>
 

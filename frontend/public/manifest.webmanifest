@@ -1,10 +1,13 @@
 {
   "id": "/",
-  "name": "Craft & Create",
-  "short_name": "Craft & Create",
+  "name": "Hunarloom",
+  "short_name": "Hunarloom",
+  "description": "Adult DIY craft and hobby kits — pottery, tufting, macramé, candle-making, and paint-by-numbers delivered across India.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["shopping", "lifestyle"],
   "theme_color": "#B85D3B",
   "background_color": "#FAF7F2",
   "icons": [

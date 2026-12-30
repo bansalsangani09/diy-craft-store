@@ -28,9 +28,19 @@ const envOrigins = (process.env.CORS_ALLOWED_ORIGINS || process.env.CLIENT_URL |
   .map((o) => o.trim().replace(/\/$/, ""))
   .filter(Boolean);
 
+const defaultOrigins = [
+  "https://hunarloom.cv",
+  "https://www.hunarloom.cv",
+  "https://diy-craft-store.vercel.app",
+  "http://localhost:3000",
+];
+
 const allowedOrigins = Array.from(
-  new Set(process.env.NODE_ENV==="production" ? envOrigins :
-    ["https://diy-craft-store.vercel.app", "http://localhost:3000", ...envOrigins])
+  new Set(
+    process.env.NODE_ENV === "production"
+      ? ["https://hunarloom.cv", "https://www.hunarloom.cv", ...envOrigins]
+      : [...defaultOrigins, ...envOrigins]
+  )
 );
 
 app.use(attachRequestId);

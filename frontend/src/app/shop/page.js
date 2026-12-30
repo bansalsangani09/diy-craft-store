@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import ShopCatalog from "@/features/products/ShopCatalog";
 
 export const metadata = {
-  title: "Shop All DIY Craft Kits | Craft & Create",
+  alternates: { canonical: "/shop" },
+  title: "Shop All DIY Craft Kits | Hunarloom",
   description:
     "Browse adult pottery, tufting, macramé, candle-making, and paint-by-numbers kits.",
 };

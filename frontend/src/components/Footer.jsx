@@ -27,8 +27,8 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Link href="/" className="inline-block font-serif text-2xl font-semibold tracking-tight">
-              Craft &amp; Create
+            <Link href="/" className="inline-flex items-center gap-3 font-serif text-2xl font-semibold tracking-tight">
+              <img src="/icon-192.png" width="36" height="36" alt="" /> Hunarloom
             </Link>
             <div id="install-app" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-linen/75">
@@ -95,6 +95,21 @@ export default function Footer() {
                     Shopping Cart
                   </Link>
                 </li>
+                <li>
+                  <Link href="/about" className="text-linen/80 transition-colors hover:text-white">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/faq" className="text-linen/80 transition-colors hover:text-white">
+                    FAQs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="text-linen/80 transition-colors hover:text-white">
+                    Contact Support
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
@@ -139,7 +154,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-linen/15 pt-8 text-xs text-linen/60 sm:flex-row sm:items-center">
-          <p>&copy; {new Date().getFullYear()} Craft &amp; Create Studio. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Hunarloom Studio. All rights reserved.</p>
           <p>Hand-packed for makers across India</p>
         </div>
       </div>

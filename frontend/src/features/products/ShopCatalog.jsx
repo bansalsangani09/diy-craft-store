@@ -18,6 +18,14 @@ const SKILL_OPTIONS = [
   { id: "all", label: "All Skill Levels" },
   { id: "beginner", label: "Beginner" },
   { id: "intermediate", label: "Intermediate" },
+  { id: "advanced", label: "Advanced" },
+];
+
+const BUDGET_OPTIONS = [
+  { id: "all", label: "Any Budget", minPrice: "", maxPrice: "" },
+  { id: "under-999", label: "Under ₹999", minPrice: "", maxPrice: "99900" },
+  { id: "1000-1999", label: "₹1,000 – ₹1,999", minPrice: "100000", maxPrice: "199900" },
+  { id: "2000-3499", label: "₹2,000 – ₹3,499", minPrice: "200000", maxPrice: "349900" },
 ];
 
 const PAGE_LIMIT = 8;
@@ -29,7 +37,10 @@ export default function ShopCatalog() {
   const urlCategory = searchParams.get("category") || "all";
   const urlSearch = searchParams.get("search") || "";
   const urlSort = searchParams.get("sort") || "featured";
-  const urlSkill = searchParams.get("skill") || "all";
+  const urlSkill = searchParams.get("skill") || searchParams.get("skillLevel") || "all";
+  const urlMinPrice = searchParams.get("minPrice") || "";
+  const urlMaxPrice = searchParams.get("maxPrice") || "";
+  const urlType = searchParams.get("type") || "all";
   const urlPage = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
 
   const [searchInput, setSearchInput] = useState(urlSearch);
@@ -65,6 +76,9 @@ export default function ShopCatalog() {
       category: urlCategory,
       search: urlSearch,
       skillLevel: urlSkill,
+      minPrice: urlMinPrice,
+      maxPrice: urlMaxPrice,
+      type: urlType,
       sort: urlSort,
       page: urlPage,
       limit: PAGE_LIMIT,
@@ -78,7 +92,7 @@ export default function ShopCatalog() {
     return () => {
       active = false;
     };
-  }, [urlCategory, urlSearch, urlSkill, urlSort, urlPage]);
+  }, [urlCategory, urlSearch, urlSkill, urlMinPrice, urlMaxPrice, urlType, urlSort, urlPage]);
 
   if (offline && !loading) return <main className="p-16 text-center" role="alert">Catalog temporarily unavailable. <button className="underline" onClick={()=>location.reload()}>Try again</button></main>;
 
@@ -112,7 +126,13 @@ export default function ShopCatalog() {
   const activeCategoryObj = categories.find((c) => (c.id || c.slug) === urlCategory);
 
   const hasActiveFilters =
-    urlCategory !== "all" || urlSearch.trim() !== "" || urlSort !== "featured" || urlSkill !== "all";
+    urlCategory !== "all" ||
+    urlSearch.trim() !== "" ||
+    urlSort !== "featured" ||
+    urlSkill !== "all" ||
+    urlMinPrice !== "" ||
+    urlMaxPrice !== "" ||
+    urlType !== "all";
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -234,6 +254,37 @@ export default function ShopCatalog() {
             </select>
           </div>
         </div>
+
+          <div className="flex flex-wrap gap-2">
+            {BUDGET_OPTIONS.map((opt) => {
+              const selected = urlMinPrice === opt.minPrice && urlMaxPrice === opt.maxPrice && urlType !== "bundle";
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateQuery({ minPrice: opt.minPrice, maxPrice: opt.maxPrice, type: "all" })}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                    selected
+                      ? "bg-clay text-white shadow-sm"
+                      : "border border-sand bg-white text-charcoal hover:border-clay hover:text-espresso"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => updateQuery({ type: urlType === "bundle" ? "all" : "bundle" })}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                urlType === "bundle"
+                  ? "bg-sage-dark text-white shadow-sm"
+                  : "border border-sand bg-white text-charcoal hover:border-sage-dark hover:text-espresso"
+              }`}
+            >
+              Gift Bundles
+            </button>
+          </div>
 
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal">

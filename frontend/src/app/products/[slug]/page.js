@@ -13,12 +13,13 @@ export async function generateMetadata({ params }) {
 
   if (!kit) {
     return {
-      title: "Kit Not Found | Craft & Create",
+      title: "Kit Not Found | Hunarloom",
     };
   }
 
   return {
-    title: `${kit.name} | Craft & Create`,
+    title: `${kit.name} | Hunarloom`,
+    alternates: { canonical: "/products/" + encodeURIComponent(slug) },
     description: kit.description,
   };
 }

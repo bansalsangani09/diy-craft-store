@@ -1,4 +1,4 @@
-# Craft & Create | MVP checklist | 2026-12-16
+# Hunarloom | MVP checklist | 2026-12-16
 
 ### Current sandbox evidence — supersedes prior credential and score notes
 - Overall implementation **at least 15.3%** by strict demonstrated AC count (20/131); verified acceptance **20/131**. No extrapolation for partial features or untested code. Checkout 3/4 (001 guest, 002 totals, 003 simultaneous submissions); payments 2/4 (002–003). Email within 60s and automatic late refunds not credited. Other counts unchanged.

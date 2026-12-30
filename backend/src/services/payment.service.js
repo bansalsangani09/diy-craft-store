@@ -17,8 +17,17 @@ export function isRazorpayConfigured() {
   return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 }
 
+export function isRazorpayLiveEnabled() {
+  return process.env.RAZORPAY_LIVE_MODE === "true" && process.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_");
+}
+
+export function isAllowedRazorpayKey() {
+  const keyId = process.env.RAZORPAY_KEY_ID || "";
+  return keyId.startsWith("rzp_test_") || (process.env.RAZORPAY_LIVE_MODE === "true" && keyId.startsWith("rzp_live_"));
+}
+
 export function getRazorpayClient() {
-  if (!isRazorpayConfigured() || !process.env.RAZORPAY_KEY_ID.startsWith("rzp_test_")) {
+  if (!isRazorpayConfigured() || !isAllowedRazorpayKey()) {
     return null;
   }
   return new Razorpay({
@@ -51,7 +60,7 @@ export async function allocateInvoiceNumber(session = null) {
 }
 
 export async function createGatewayOrder({ order }) {
-  if (process.env.NODE_ENV !== "test" && (!isRazorpayConfigured() || !process.env.RAZORPAY_KEY_ID.startsWith("rzp_test_"))) {
+  if (process.env.NODE_ENV !== "test" && (!isRazorpayConfigured() || !isAllowedRazorpayKey())) {
     throw new AppError("Payment gateway unavailable",503,"PAYMENT_GATEWAY_UNCONFIGURED");
   }
   const client = getRazorpayClient();

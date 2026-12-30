@@ -12,8 +12,8 @@ export const DEFAULT_SETTINGS = [
   {
     group: "store",
     values: {
-      legalName: "Craft & Create (fictional demo business)",
-      displayName: "Craft & Create",
+      legalName: "Hunarloom (fictional demo business)",
+      displayName: "Hunarloom",
       gstin: "",
       registeredAddress: "Sample address, India",
       supportEmail: "studio@example.test",
@@ -125,8 +125,8 @@ export const DEFAULT_SETTINGS = [
   {
     group: "notifications",
     values: {
-      senderName: "Craft & Create Studio",
-      senderEmail: process.env.EMAIL_FROM || "no-reply@craftandcreate.in",
+      senderName: "Hunarloom Studio",
+      senderEmail: process.env.EMAIL_FROM || "no-reply@hunarloom.cv",
       lowStockDigestEnabled: true,
       adminAlertEmail: process.env.ADMIN_ALERT_EMAIL || "",
       smsEnabled: false,
@@ -137,7 +137,7 @@ export const DEFAULT_SETTINGS = [
     values: {
       maintenanceMode: false,
       maintenanceMessage: "We are tidying up the studio. Back shortly!",
-      seoTitleTemplate: "{{title}} | Craft & Create",
+      seoTitleTemplate: "{{title}} | Hunarloom",
       currency: "INR",
     },
   },

@@ -63,7 +63,7 @@ function AdminDashboardShell() {
                 {formatRoleLabel(user.role)}
               </span>
               <h1 className="mt-2 font-serif text-xl font-semibold text-espresso">
-                Studio Admin
+                Hunarloom Admin
               </h1>
               <p className="text-xs text-charcoal">{user.email}</p>
             </div>

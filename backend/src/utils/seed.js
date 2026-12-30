@@ -683,8 +683,8 @@ const PAGES_SEED = [
   {
     type: "page",
     slug: "about",
-    title: "About Craft & Create",
-    body: "<h2>Our Studio Story</h2><p>Craft &amp; Create builds complete adult hobby boxes across five tactile disciplines: Paint-by-Numbers, Pottery, Tufting, Macramé, and Candle-Making. Every box pairs studio-grade materials with calm, chaptered video workshops so your first attempt feels intentional.</p>",
+    title: "About Hunarloom",
+    body: "<h2>Our Studio Story</h2><p>Hunarloom builds complete adult hobby boxes across five tactile disciplines: Paint-by-Numbers, Pottery, Tufting, Macramé, and Candle-Making. Every box pairs studio-grade materials with calm, chaptered video workshops so your first attempt feels intentional.</p>",
     status: "published",
   },
   {
@@ -712,7 +712,7 @@ const PAGES_SEED = [
     type: "page",
     slug: "terms",
     title: "Terms & Conditions",
-    body: "<h2>Terms of Sale</h2><p>All prices displayed on Craft &amp; Create are in Indian Rupees (INR) and inclusive of applicable GST unless noted otherwise. Candle-making and tufting kits are intended for adults (18+).</p>",
+    body: "<h2>Terms of Sale</h2><p>All prices displayed on Hunarloom are in Indian Rupees (INR) and inclusive of applicable GST unless noted otherwise. Candle-making and tufting kits are intended for adults (18+).</p>",
     status: "published",
   },
 ];

@@ -1,4 +1,9 @@
-# Craft & Create | Basic MVP checklist - 18 December 2026
+# Hunarloom | Basic MVP checklist - 18 December 2026
+
+## Hunarloom rebrand - local, not deployed
+Target: https://hunarloom.cv. Follow [domain cutover](./README.md#domain-cutover). Prior production checks below refer to the previous release, not the new branding. No live DNS, database or environment settings changed.
+
+Production build and 19 isolated integration groups passed. Desktop Chromium: customer and admin sign-in, admin dashboard, checkout, Hunarloom Razorpay Test Mode payment and Paid confirmation passed using a disposable local database. Do not replay the test order. A fresh browser profile verified the manifest, icons and Install App offer; offline reading and recovery passed. Physical devices and the intended domain are not verified.
 
 This is the source of truth for the simplified MVP. The older PRD and its checklist are reference material, not release gates. **100% verified: 20 of 20 equally weighted acceptance groups.** Checked groups have local browser or API evidence, not exhaustive device coverage. [Evidence](./PROJECT_COMPLETION_REPORT.md) | [Run and release](./SANDBOX_RELEASE.md)
 

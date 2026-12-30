@@ -1,4 +1,4 @@
-# Project Audit Report — Craft & Create (DIY Craft Store)
+# Project Audit Report — Hunarloom (DIY Craft Store)
 
 **Audit Date:** 2026-12-06  
 **Scope:** Read-only architectural, functional, security, and completion audit of `frontend/` (Next.js 15 App Router + Tailwind CSS) and `backend/` (Node.js + Express.js + MongoDB/Mongoose).

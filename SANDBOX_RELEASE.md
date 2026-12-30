@@ -1,4 +1,4 @@
-# Craft & Create - test-mode deployment
+# Hunarloom - test-mode deployment
 Prepared only. Deployment requires owner approval. This replaces the previous SMTP/tax setup.
 
 ## Local

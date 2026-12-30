@@ -34,7 +34,7 @@ export default function RegisterPage() {
     <main className="mx-auto max-w-md px-4 py-16 sm:px-6">
       <div className="rounded-3xl border border-sand bg-white p-8 shadow-card sm:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-clay">
-          Join Craft &amp; Create
+          Join Hunarloom
         </p>
         <h1 className="mt-2 font-serif text-3xl font-semibold text-espresso">Create account</h1>
         <p className="mt-2 text-sm text-charcoal">

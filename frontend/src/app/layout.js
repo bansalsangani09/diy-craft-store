@@ -24,11 +24,18 @@ export const viewport = {
 };
 
 export const metadata = {
-  applicationName: "Craft & Create",
+  metadataBase: new URL(process.env.SITE_URL || "https://hunarloom.cv"),
+  openGraph: {
+    siteName: "Hunarloom",
+    type: "website",
+    locale: "en_IN",
+    images: [{ url: "/images/hero-studio.jpg", alt: "Hunarloom DIY craft studio" }],
+  },
+  applicationName: "Hunarloom",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Craft & Create", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Hunarloom", statusBarStyle: "default" },
   icons: { apple: "/apple-touch-icon.png" },
-  title: "Craft & Create | Adult DIY Craft Kits",
+  title: "Hunarloom | Adult DIY Craft Kits",
   description:
     "Modern, tactile DIY craft kits for adults—pottery, rug tufting, macramé, candle-making, and paint-by-numbers with video workshops.",
 };

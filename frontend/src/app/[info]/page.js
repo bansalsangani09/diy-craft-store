@@ -1,4 +1,5 @@
 "use client";
+import { brandedCopy } from "@/services/branding";
 import {useParams,notFound} from "next/navigation";
 import {useState,useEffect} from "react";
 import {apiRequest} from "@/services/api";
@@ -24,10 +25,10 @@ function Content({slug,info}){
   },[info,data]);
   useEffect(()=>{
     if(slug==="contact"){
-      apiRequest("/cms/home").then(r=>set(r.data.store)).catch(()=>{});
+      apiRequest("/cms/home").then(r=>set(brandedCopy(r.data.store))).catch(()=>{});
       return;
     }
-    apiRequest(slug==="faq"?"/cms/faqs":"/cms/pages/"+slug).then(r=>set(r.data)).catch(e=>show(e.message));
+    apiRequest(slug==="faq"?"/cms/faqs":"/cms/pages/"+slug).then(r=>set(brandedCopy(r.data))).catch(e=>show(e.message));
   },[slug]);
   async function contact(e){
     e.preventDefault();const form=e.currentTarget;wait(true);

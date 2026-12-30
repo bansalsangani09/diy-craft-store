@@ -1,3 +1,4 @@
+import { brandedCopy } from "@/services/branding";
 const API_BASE = typeof window === "undefined"
   ? (process.env.BACKEND_ORIGIN?.replace(/\/$/, "") || (process.env.VERCEL ? "https://diy-craft-store.onrender.com" : "http://localhost:5000")) + "/api"
   : "/api";
@@ -16,7 +17,19 @@ async function safeGet(path) {
 }
 
 export async function fetchHome() {
-  try { return (await safeGet("/cms/home")).data; } catch { return {}; }
+  try {
+    const home = (await safeGet("/cms/home")).data;
+    return { ...home, store: brandedCopy(home.store), banners: brandedCopy(home.banners), announcement: brandedCopy(home.announcement) };
+  } catch { return {}; }
+}
+
+export async function fetchFaqs() {
+  try {
+    const result = await safeGet("/cms/faqs");
+    return Array.isArray(result.data) ? brandedCopy(result.data) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchCategories() {
